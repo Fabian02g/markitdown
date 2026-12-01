@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Bell, BellOff, Download, LogOut, Moon, Pencil, Plus, Smartphone, Sun, Upload, Trash2 } from 'lucide-react'
+import { Sparkles, ArrowDown, ArrowUp, Bell, BellOff, Download, LogOut, Moon, Pencil, Plus, Smartphone, Sun, Upload, Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { SpaceEditor } from '../components/SpaceEditor'
 import { ReminderRules } from '../components/ReminderRules'
@@ -177,6 +177,7 @@ export default function Config() {
             <input type="password" className="input h-9 max-w-[220px]" placeholder="Nueva contraseña" value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={6} />
             <button className="btn btn-sm h-9" disabled={pwd.length < 6} onClick={async () => { const { error } = await supabase.auth.updateUser({ password: pwd }); toast(error ? error.message : 'Contraseña actualizada', { tone: error ? 'error' : 'ok' }); if (!error) setPwd('') }}>Cambiar contraseña</button>
           </div>
+          <button className="btn btn-sm mt-4 mr-2" onClick={() => useStore.setState({ showUpdates: true })}><Sparkles size={14} />Ver novedades</button>
           <button className="btn btn-sm mt-4" onClick={async () => { await forgetDevice(); await supabase.auth.signOut() }}><LogOut size={14} />Cerrar sesión</button>
         </Section>
       </div>

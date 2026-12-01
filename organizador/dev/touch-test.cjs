@@ -47,6 +47,7 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!
   await tap(p.getByRole('button', { name: 'Captura rápida' }).first()); await p.waitForTimeout(400)
   ok(await p.getByRole('dialog').count() === 1, 'el primer toque después de deslizar funciona')
   await p.getByPlaceholder('Ej.: Editar reel de la odontóloga').fill('Tarea táctil'); await p.getByPlaceholder('Ej.: Editar reel de la odontóloga').press('Enter')
+  await p.getByText('Tarea creada').last().waitFor()
   await p.goto(BASE + '/tareas'); await p.waitForTimeout(700)
   const row = p.locator('div[role=button]:has-text("Tarea táctil")').first()
   await tap(row); await p.waitForTimeout(500)

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate, useNavigationType, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { ConfettiLayer, ease } from './motion'
+import { WhatsNew } from './WhatsNew'
 import { RefreshCw } from 'lucide-react'
 import { loadAll } from '../lib/store'
 import clsx from 'clsx'
@@ -353,6 +354,7 @@ export function Layout() {
       <Modals />
       <Toasts />
       <ConfettiLayer />
+      <WhatsNew />
     </div>
   )
 }
