@@ -11,6 +11,7 @@ import type { Priority, Task, TaskStatus } from '../lib/types'
 import { TaskRow } from './TaskRow'
 import { DnD, Draggable, Droppable } from './dnd'
 import { DayList, MonthGrid, MonthNav, WeekGrid } from './Calendar'
+import { ChotoSleeping } from './Choto'
 import { Empty, Modal, Segmented } from './ui'
 
 export type DateFilter = 'all' | 'today' | 'overdue' | 'week' | 'none' | 'done'
@@ -167,7 +168,9 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
       {view === 'list' && phone && filtered.some((t) => t.status !== 'done') && <GestureTip />}
       {view === 'list' && (
         <div className="card p-2">
-          {filtered.length === 0 && <Empty icon={<ListTodo size={20} />} title="No hay tareas con estos filtros"><button className="btn btn-sm mt-2" onClick={() => newTask()}><Plus size={14} />Crear tarea</button></Empty>}
+          {filtered.length === 0 && (tasks.length > 0 && tasks.every((t) => t.status === 'done')
+            ? <Empty title="Todo al día" art={<ChotoSleeping size={210} />}>No tenés tareas pendientes. Choto aprovecha para dormir la siesta.</Empty>
+            : <Empty icon={<ListTodo size={20} />} title="No hay tareas con estos filtros"><button className="btn btn-sm mt-2" onClick={() => newTask()}><Plus size={14} />Crear tarea</button></Empty>)}
           {groups.map(([label, list]) => (
             <div key={label} className="mb-2 last:mb-0">
               <div className={clsx('flex items-center gap-2 px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider', label === 'Vencidas' ? 'text-danger' : 'text-muted')}>

@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Choto</title></head>
+<body style="margin:0"><div id="r"></div>
+<script type="module">
+import '/src/index.css'
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { ChotoHappy, ChotoSleeping } from '/src/components/Choto.tsx'
+const h = React.createElement
+const panel = (theme) => h('div', { 'data-theme': theme, style: { display: 'flex', gap: 40, alignItems: 'center', padding: 30, background: 'var(--bg)' } },
+  h(ChotoHappy, { size: 200 }), h(ChotoSleeping, { size: 260 }))
+document.documentElement.dataset.theme = 'dark'
+createRoot(document.getElementById('r')).render(h('div', null, panel('dark')))
+</script></body></html>

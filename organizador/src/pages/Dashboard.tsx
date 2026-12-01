@@ -8,6 +8,7 @@ import { addDaysKey, fmt, fmtMinutes, greeting, localDay, monthMatrix, todayKey,
 import { byDue, isTaskOverdue, spaceStats, useAgenda, useSpaces, type AgendaItem } from '../lib/selectors'
 import { openModal, saveProfile, useStore } from '../lib/store'
 import { PIECE_TYPE } from '../lib/constants'
+import { ChotoSleeping } from '../components/Choto'
 import { phraseOfDay } from '../lib/phrases'
 import { TaskRow } from '../components/TaskRow'
 import { WeekCard, itemKey } from '../components/Calendar'
@@ -89,9 +90,9 @@ export default function Dashboard() {
   // Festejo al completar todas las prioridades del día
   const prevTop = useRef(d.top.length)
   useEffect(() => {
-    if (prevTop.current > 0 && d.top.length === 0 && d.doneToday.length > 0) celebrate()
+    if (prevTop.current > 0 && d.top.length === 0 && d.doneToday.length > 0 && d.pending.some((t) => !t.is_meeting)) celebrate()
     prevTop.current = d.top.length
-  }, [d.top.length, d.doneToday.length])
+  }, [d.top.length, d.doneToday.length, d.pending.length])
 
   const today = agenda.filter((i) => i.date === T)
   const upcoming = agenda.filter((i) => !i.done && i.date > T && i.date <= addDaysKey(T, 14))
@@ -163,7 +164,7 @@ export default function Dashboard() {
         </div>
       </div>
       {today.length === 0 && overdueOld.length === 0
-        ? <Empty title="Día libre">No tenés nada agendado para hoy.</Empty>
+        ? <Empty title="Día libre" art={<ChotoSleeping size={210} />}>No tenés nada agendado para hoy. Choto aprovecha para dormir la siesta.</Empty>
         : <div className="space-y-1.5">
             {overdueOld.length > 0 && <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-danger">Atrasadas</p>}
             {overdueOld.slice(0, 5).map((t) => <TaskRow key={t.id} task={t} />)}

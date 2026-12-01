@@ -164,18 +164,18 @@ export function CheckCircle({ checked, onChange, color, label }: { checked: bool
   )
 }
 
-export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, children, art }: { icon?: ReactNode; title: string; children?: ReactNode; art?: ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
-      className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
-      <div className="relative mb-2 h-16 w-20">
+      className={clsx('flex flex-col items-center justify-center gap-2 px-4 text-center', art ? 'py-6' : 'py-10')}>
+      {art ? <div className="mb-1">{art}</div> : <div className="relative mb-2 h-16 w-20">
         <motion.span className="absolute left-1 top-3 h-12 w-14 -rotate-6 rounded-2xl border border-line bg-surface-2"
           initial={{ rotate: 0, y: 6 }} animate={{ rotate: -6, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }} />
         <motion.span className="absolute right-1 top-1 h-12 w-14 rotate-6 rounded-2xl border border-line"
           style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, var(--surface-2)), var(--surface-2))' }}
           initial={{ rotate: 0, y: 6 }} animate={{ rotate: 6, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.05 }} />
         <span className="absolute inset-0 grid place-items-center text-ink/90">{icon}</span>
-      </div>
+      </div>}
       <p className="text-sm font-medium text-ink">{title}</p>
       {children && <div className="max-w-sm text-[13px] text-muted">{children}</div>}
     </motion.div>

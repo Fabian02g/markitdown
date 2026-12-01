@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate, useNavigationType, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { ConfettiLayer, ease } from './motion'
+import { ChotoCelebration, PawTrail, logoTap } from './ChotoMoments'
 import { WhatsNew } from './WhatsNew'
 import { RefreshCw, Sun, Moon, Clock, Megaphone } from 'lucide-react'
 import { toggleTheme, useTheme } from '../lib/theme'
@@ -71,7 +72,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className={clsx('flex items-center gap-3 px-3 pb-4 pt-1', onNavigate && 'pr-12')}>
-        <div className="grid h-9 w-9 place-items-center rounded-xl text-[15px] font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>
+        <div onClick={logoTap} className="grid h-9 w-9 cursor-pointer select-none place-items-center rounded-xl text-[15px] font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>
           {(profile?.display_name || 'M').charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -393,6 +394,8 @@ export function Layout() {
       <Modals />
       <Toasts />
       <ConfettiLayer />
+      <ChotoCelebration />
+      <PawTrail />
       <WhatsNew />
     </div>
   )
