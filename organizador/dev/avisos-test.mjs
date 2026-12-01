@@ -1,0 +1,20 @@
+// Avisos: con hora → 3 avisos; sin hora → solo "día anterior" y "mismo día" (contra BASE de Supabase en .env.production)
+import { createClient } from '@supabase/supabase-js'; import fs from 'node:fs'
+const env = Object.fromEntries(fs.readFileSync(new URL('../.env.production', import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('VITE_')).map((l) => l.split(/=(.*)/s).slice(0, 2)))
+const sb = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } })
+let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) fails++ }
+await sb.auth.signUp({ email: `avisos${Date.now()}@test.dev`, password: 'secreto123' })
+const { data: sp } = await sb.from('spaces').select('*').eq('kind', 'cliente').limit(1)
+const d = new Date(); d.setDate(d.getDate() + 10); const day = d.toISOString().slice(0, 10)
+const { data: con } = await sb.from('pieces').insert({ title: 'Con hora', space_id: sp[0].id, publish_date: day, publish_time: '19:00' }).select().single()
+const { data: sin } = await sb.from('pieces').insert({ title: 'Sin hora', space_id: sp[0].id, publish_date: day }).select().single()
+const { data: t } = await sb.from('tasks').insert({ title: 'Tarea sin hora', due_date: day }).select().single()
+const r = async (id) => (await sb.from('reminders').select('rule,body').eq('ref_id', id)).data
+const a = await r(con.id), b = await r(sin.id), c = await r(t.id)
+ok(a.length === 3, `pieza con hora: 3 avisos (${a.map((x) => x.rule).join(', ')})`)
+ok(b.length === 2 && b.every((x) => !/^m:|^h:/.test(x.rule)), `pieza sin hora: 2 avisos sin "minutos antes" (${b.map((x) => x.rule).join(', ')})`)
+ok(b.every((x) => !/09:00\)/.test(x.body)), 'el texto no inventa una hora: ' + b[0]?.body)
+ok(c.length === 1 && c[0].rule.startsWith('d:'), `tarea sin hora: solo el aviso del día anterior (${c.map((x) => x.rule).join(', ')})`)
+await sb.from('pieces').update({ publish_time: '10:00' }).eq('id', sin.id)
+ok((await r(sin.id)).length === 3, 'si después le carga la hora, vuelven los 3 avisos')
+console.log(fails ? `${fails} fallas` : 'TODO OK'); process.exit(fails ? 1 : 0)

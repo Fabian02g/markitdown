@@ -10,6 +10,7 @@ import { importOldPanel } from '../lib/importer'
 import { currentSubscription, disablePush, enablePush, forgetDevice, isIOS, isStandalone, pushSupported, syncPush } from '../lib/push'
 import { saveProfile, saveSpace, toast, useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
+import { setTheme, useTheme } from '../lib/theme'
 import type { Space } from '../lib/types'
 
 function Section({ id, title, desc, children }: { id?: string; title: string; desc?: string; children: React.ReactNode }) {
@@ -25,7 +26,7 @@ function Section({ id, title, desc, children }: { id?: string; title: string; de
 export default function Config() {
   const profile = useStore((s) => s.profile)
   const spaces = useStore((s) => s.spaces)
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
+  const theme = useTheme()
   const [pushOn, setPushOn] = useState<boolean | null>(null)
   const [devices, setDevices] = useState<{ id: string; device: string; created_at: string; endpoint: string }[]>([])
   const [myEndpoint, setMyEndpoint] = useState('')
@@ -52,7 +53,7 @@ export default function Config() {
     const other = sorted[j]
     await Promise.all([saveSpace({ id: s.id, sort: j }), saveSpace({ id: other.id, sort: i })])
   }
-  const applyTheme = (t: string) => { setTheme(t); document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t) } catch { /* */ } }
+  const applyTheme = (t: 'dark' | 'light') => setTheme(t)
 
   return (
     <>

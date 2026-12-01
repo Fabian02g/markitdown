@@ -262,11 +262,11 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
 
   // tema claro
   await page.goto(BASE + '/config')
-  await page.getByRole('button', { name: 'Claro' }).click()
+  await page.getByRole('button', { name: 'Claro', exact: true }).click()
   await page.goto(BASE + '/')
   await page.waitForTimeout(400)
   await page.screenshot({ path: `${OUT}/14-claro.png` })
-  await page.goto(BASE + '/config'); await page.getByRole('button', { name: 'Oscuro' }).click()
+  await page.goto(BASE + '/config'); await page.getByRole('button', { name: 'Oscuro', exact: true }).click()
 
   ok(errors.length === 0, 'sin errores de consola: ' + errors.slice(0, 3).join(' | '))
   await browser.close()

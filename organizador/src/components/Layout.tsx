@@ -3,7 +3,8 @@ import { NavLink, useLocation, useNavigate, useNavigationType, useOutlet } from 
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { ConfettiLayer, ease } from './motion'
 import { WhatsNew } from './WhatsNew'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Sun, Moon } from 'lucide-react'
+import { toggleTheme, useTheme } from '../lib/theme'
 import { loadAll } from '../lib/store'
 import clsx from 'clsx'
 import {
@@ -43,6 +44,22 @@ function NavItem({ to, icon, children, end, onClick }: { to: string; icon: React
   )
 }
 
+/** Sol / luna para cambiar entre modo claro y oscuro */
+function ThemeButton() {
+  const theme = useTheme()
+  const light = theme === 'light'
+  return (
+    <button onClick={toggleTheme} aria-label={light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'} title={light ? 'Modo oscuro' : 'Modo claro'}
+      className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-surface-2 text-muted transition-colors hover:text-ink">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={theme} initial={{ y: 14, rotate: -60, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -14, rotate: 60, opacity: 0 }} transition={{ duration: 0.22 }}>
+          {light ? <Moon size={16} /> : <Sun size={16} />}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  )
+}
+
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const spaces = useSpaces()
   const profile = useStore((s) => s.profile)
@@ -53,14 +70,15 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const I = 17
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-3 pb-4 pt-1">
+      <div className={clsx('flex items-center gap-3 px-3 pb-4 pt-1', onNavigate && 'pr-12')}>
         <div className="grid h-9 w-9 place-items-center rounded-xl text-[15px] font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>
           {(profile?.display_name || 'M').charAt(0).toUpperCase()}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">Mi Panel</div>
           <div className="truncate text-xs text-muted">{profile?.display_name}</div>
         </div>
+        <ThemeButton />
       </div>
       <button className="btn btn-primary mx-1 mb-4" onClick={() => { onNavigate?.(); openModal({ type: 'task' }) }}><Plus size={16} />Nueva tarea</button>
       <nav className="flex-1 space-y-5 overflow-y-auto px-1 pb-4 no-scrollbar">
