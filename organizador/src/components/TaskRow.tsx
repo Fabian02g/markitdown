@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { CalendarClock, ListChecks, Paperclip, Star, Users } from 'lucide-react'
 import { PRIORITY, TASK_STATUS } from '../lib/constants'
@@ -59,11 +59,16 @@ export function TaskRow({ task, showSpace = true, compact, swipe }: { task: Task
     </div>
   )
   if (!swipe) return row
+  return <TaskSwipe task={task} onComplete={complete}>{row}</TaskSwipe>
+}
+
+/** Gestos de una tarea: deslizar → completa, ← la pasa a mañana (en el celular) */
+export function TaskSwipe({ task, onComplete, children }: { task: Task; onComplete?: () => void; children: ReactNode }) {
   const tomorrow = addDaysKey(task.due_date && task.due_date > todayKey() ? task.due_date : todayKey(), 1)
   return (
-    <SwipeRow disabled={done} onRight={complete}
+    <SwipeRow disabled={task.status === 'done'} onRight={onComplete ?? (() => toggleTask(task))}
       onLeft={() => { saveTask({ id: task.id, due_date: tomorrow }); toast('Pasada para ' + (tomorrow === addDaysKey(todayKey(), 1) ? 'mañana' : tomorrow.split('-').reverse().slice(0, 2).join('/'))) }}>
-      {row}
+      {children}
     </SwipeRow>
   )
 }
