@@ -151,7 +151,7 @@ function Bellbox() {
           {next.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted">No hay avisos programados.</p>}
           <div className="max-h-80 overflow-y-auto">
             {next.map((r) => (
-              <button key={r.id} className="flex w-full items-start gap-2.5 rounded-xl px-2 py-2.5 text-left hover:bg-surface-2" onClick={() => { setOpen(false); nav(r.url) }}>
+              <button key={r.id} className="flex w-full items-start gap-2.5 rounded-xl px-2 py-2.5 text-left hover:bg-surface-2" onClick={() => { setOpen(false); nav(/^\/[A-Za-z0-9]/.test(r.url) ? r.url : '/') }}>
                 {(() => { const c = cleanReminder(r.title); const I = c.icon; return <><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-surface-3 text-accent-2"><I size={14} /></span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{c.text}</span>
                 <span className="block text-[11px] text-muted">

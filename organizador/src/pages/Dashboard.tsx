@@ -88,11 +88,13 @@ export default function Dashboard() {
   }, [tasks, pieces, T, wk])
 
   // Festejo al completar todas las prioridades del día
+  // (si con eso terminó todo lo del día, festeja Choto: no duplicar papelitos)
   const prevTop = useRef(d.top.length)
+  const stillPending = d.pending.some((t) => !t.is_meeting)
   useEffect(() => {
-    if (prevTop.current > 0 && d.top.length === 0 && d.doneToday.length > 0 && d.pending.some((t) => !t.is_meeting)) celebrate()
+    if (prevTop.current > 0 && d.top.length === 0 && d.doneToday.length > 0 && stillPending) celebrate()
     prevTop.current = d.top.length
-  }, [d.top.length, d.doneToday.length, d.pending.length])
+  }, [d.top.length, d.doneToday.length, stillPending])
 
   const today = agenda.filter((i) => i.date === T)
   const upcoming = agenda.filter((i) => !i.done && i.date > T && i.date <= addDaysKey(T, 14))
