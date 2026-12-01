@@ -81,9 +81,9 @@ const pad = (n) => String(n).padStart(2, '0'); const day = (n) => { const d = ne
   await m.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
   // 6) tarjeta de primeros pasos en el celular
   await m.goto(BASE + '/')
-  ok(await m.getByText('Instalá Mi Panel en tu celular').waitFor({ timeout: 8000 }).then(() => true, () => false), 'celular sin instalar: muestra cómo instalar la app')
-  await m.getByRole('button', { name: 'Ocultar' }).click(); await m.reload(); await m.getByText(/, Aracely/).waitFor()
-  ok(!(await m.getByText('Instalá Mi Panel en tu celular').isVisible()), 'se puede ocultar y no vuelve a aparecer')
+  ok(await m.getByText('Instalá la app').waitFor({ timeout: 8000 }).then(() => true, () => false), 'celular sin instalar: el truco del día enseña a instalar la app')
+  await m.getByRole('button', { name: 'Ocultar el truco de hoy' }).click(); await m.reload(); await m.getByText(/, Aracely/).waitFor()
+  ok(!(await m.getByText('Instalá la app').isVisible()), 'se puede ocultar y no vuelve a aparecer')
 
   ok(errors.length === 0, 'sin errores de página ' + errors.slice(0, 2).join(' | '))
   await b.close(); console.log(fails ? `${fails} fallas` : 'TODO OK'); process.exit(fails ? 1 : 0)

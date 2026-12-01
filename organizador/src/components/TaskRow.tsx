@@ -67,7 +67,12 @@ export function TaskSwipe({ task, onComplete, children }: { task: Task; onComple
   const tomorrow = addDaysKey(task.due_date && task.due_date > todayKey() ? task.due_date : todayKey(), 1)
   return (
     <SwipeRow disabled={task.status === 'done'} onRight={onComplete ?? (() => toggleTask(task))}
-      onLeft={() => { saveTask({ id: task.id, due_date: tomorrow }); toast('Pasada para ' + (tomorrow === addDaysKey(todayKey(), 1) ? 'mañana' : tomorrow.split('-').reverse().slice(0, 2).join('/'))) }}>
+      onLeft={() => {
+        const prev = { due_date: task.due_date, due_time: task.due_time }
+        saveTask({ id: task.id, due_date: tomorrow })
+        toast('Pasada para ' + (tomorrow === addDaysKey(todayKey(), 1) ? 'mañana' : tomorrow.split('-').reverse().slice(0, 2).join('/')),
+          { action: { label: 'Deshacer', run: () => { saveTask({ id: task.id, ...prev }) } } })
+      }}>
       {children}
     </SwipeRow>
   )

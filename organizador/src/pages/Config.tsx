@@ -11,6 +11,7 @@ import { importOldPanel } from '../lib/importer'
 import { currentSubscription, disablePush, enablePush, forgetDevice, isIOS, isStandalone, pushSupported, syncPush } from '../lib/push'
 import { saveProfile, saveSpace, toast, useStore } from '../lib/store'
 import { DEFAULT_PHRASE } from '../lib/phrases'
+import { TIPS } from '../lib/tips'
 import { supabase } from '../lib/supabase'
 import { setTheme, useTheme } from '../lib/theme'
 import { useMedia } from '../lib/useMedia'
@@ -148,6 +149,10 @@ export default function Config() {
 
         <Section id="calendario" title="Calendario del iPhone" desc="Tus tareas, reuniones y publicaciones en un calendario aparte, sin tocar el tuyo.">
           <CalendarLink />
+        </Section>
+
+        <Section id="trucos" title="Trucos" desc="Todo lo que podés hacer más rápido en la app.">
+          <ul className="space-y-3">{TIPS.map((t) => <li key={t.id}><b className="text-[14px] font-medium">{t.title}</b><p className="mt-0.5 text-[13px] text-muted">{t.text}</p></li>)}</ul>
         </Section>
 
         <Section title="Espacios" desc="Trabajo fijo, clientes, personal y proyectos. Cambiá nombres, colores u orden; archivá los que ya no uses.">

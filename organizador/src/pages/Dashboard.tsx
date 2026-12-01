@@ -14,6 +14,7 @@ import { TaskRow, TaskSwipe } from '../components/TaskRow'
 import { WeekCard, itemKey } from '../components/Calendar'
 import { Dot, Empty, Progress } from '../components/ui'
 import { SetupCard } from '../components/SetupCard'
+import { DailyTip } from '../components/DailyTip'
 import { useMedia } from '../lib/useMedia'
 import { TypeIcon } from '../components/TypeIcon'
 import { format } from 'date-fns'
@@ -314,7 +315,7 @@ export default function Dashboard() {
     return (
       <div className="space-y-4">
         {header}
-        <SetupCard />
+        <SetupCard /><DailyTip />
         {agendaBlock}
         {prioritiesBlock}
         {statsBlock}
@@ -327,7 +328,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-5">
       {header}
-      <SetupCard />
+      <SetupCard /><DailyTip />
       {statsBlock}
       <div className="grid gap-5 grid-cols-[1fr_360px]">
         <div className="space-y-5">
