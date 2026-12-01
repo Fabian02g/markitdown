@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BellRing, Download, Share, X } from 'lucide-react'
+import { BellRing, ChevronDown, Download, Share, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { canPromptInstall, currentSubscription, enablePush, isIOS, isStandalone, onInstallChange, promptInstall, pushSupported } from '../lib/push'
 import { toast } from '../lib/store'
@@ -11,6 +11,7 @@ export function SetupCard() {
   const [dismissed, setDismissed] = useState(() => { try { return localStorage.getItem(KEY) === '1' } catch { return false } })
   const [hasPush, setHasPush] = useState<boolean | null>(null)
   const [, force] = useState(0)
+  const [steps, setSteps] = useState(false)
   useEffect(() => onInstallChange(() => force((n) => n + 1)), [])
   useEffect(() => { currentSubscription().then((s) => setHasPush(Boolean(s))).catch(() => setHasPush(false)) }, [])
 
@@ -22,6 +23,28 @@ export function SetupCard() {
 
   const close = () => { setDismissed(true); try { localStorage.setItem(KEY, '1') } catch { /* */ } }
   const activate = async () => { const r = await enablePush(); toast(r.msg, { tone: r.ok ? 'ok' : 'error' }); if (r.ok) setHasPush(true) }
+
+  // instalar: banda compacta de una línea; los pasos se despliegan al tocar "Ver cómo"
+  if (needInstall) return (
+    <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card overflow-hidden px-3 py-2"
+      style={{ borderColor: 'color-mix(in srgb, var(--accent) 35%, var(--border))' }}>
+      <div className="flex items-center gap-2.5">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}><Download size={15} /></span>
+        <span className="min-w-0 flex-1 text-[13px] font-medium">Instalá la app</span>
+        {!isIOS() && canPromptInstall()
+          ? <button className="btn btn-primary btn-sm shrink-0" onClick={async () => { if (await promptInstall()) toast('¡Instalada! Abrila desde tu pantalla de inicio', { tone: 'ok' }) }}>Instalar</button>
+          : <button className="btn btn-ghost btn-sm shrink-0 text-accent-2" onClick={() => setSteps(!steps)} aria-expanded={steps}>Ver cómo<ChevronDown size={14} className={steps ? 'rotate-180 transition-transform' : 'transition-transform'} /></button>}
+        <button className="btn btn-ghost h-9 w-9 shrink-0 px-0 text-muted" onClick={close} aria-label="Ocultar"><X size={16} /></button>
+      </div>
+      {steps && (
+        <p className="fade-in px-1 pb-1 pt-2 text-[13px] text-muted">
+          {isIOS()
+            ? <>En Safari tocá <Share size={13} className="inline -mt-0.5" /> <b className="text-ink">Compartir</b> → <b className="text-ink">Agregar a inicio</b> y abrila desde ese ícono: se ve a pantalla completa y te llegan los recordatorios.</>
+            : <>Abrí el menú del navegador (⋮) y tocá <b className="text-ink">Instalar app</b> o <b className="text-ink">Agregar a pantalla de inicio</b>.</>}
+        </p>
+      )}
+    </motion.section>
+  )
 
   return (
     <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card relative overflow-hidden p-4 sm:p-5"
