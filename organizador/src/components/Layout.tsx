@@ -242,6 +242,16 @@ function usePullToRefresh() {
 
 export function Layout() {
   const [drawer, setDrawer] = useState(false)
+  // el contenido deja lugar para la barra inferior real (borde seguro del iPhone, aviso del host, etc.)
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = navRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const set = () => document.documentElement.style.setProperty('--nav-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set); ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const swipe = useRef<{ x: number; y: number } | null>(null)
 
   // deslizar desde el borde izquierdo hacia la derecha abre el menú (celular)
@@ -342,13 +352,13 @@ export function Layout() {
             </span>
           </div>
         )}
-        <motion.main key={loc.pathname} className="mx-auto w-full max-w-[1400px] px-4 pb-28 pt-5 sm:px-6 lg:pb-12"
+        <motion.main key={loc.pathname} className="mx-auto w-full max-w-[1400px] px-4 pb-[calc(var(--nav-h,5rem)+2.75rem)] pt-5 sm:px-6 lg:pb-12"
           initial={navType === 'POP' ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease }}>
           {outlet}
         </motion.main>
       </div>
 
-      <nav className="glass fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line lg:hidden pb-safe no-print">
+      <nav ref={navRef} className="glass fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-line lg:hidden pb-safe no-print">
         {tab('/', <Home size={20} />, 'Panel', true)}
         {tab('/semana', <CalendarRange size={20} />, 'Semana')}
         <div className="flex flex-1 items-center justify-center">
