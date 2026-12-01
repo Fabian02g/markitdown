@@ -67,8 +67,8 @@ const overlay = () => {
   const stA = await prep(`videoc${Date.now()}@test.dev`, true)
   const stB = await prep(process.env.EMAIL_B, false)
 
-  // ---------- Parte 1: primer plano de las animaciones, claro y oscuro ----------
-  {
+  // ---------- Parte 1: primer plano de las animaciones, claro y oscuro (SKIP_CERCA=1 la saltea) ----------
+  if (!process.env.SKIP_CERCA) {
     const ctx = await b.newContext(PHONE); const p = await ctx.newPage(); await p.addInitScript(overlay)
     await p.goto(BASE + '/dev/preview/choto.html?theme=light'); await wait(p, 1500)
     const stop = await startRec(ctx, p, 'c1'); await wait(p, 500)
