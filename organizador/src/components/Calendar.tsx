@@ -75,7 +75,7 @@ export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = 
   const dir = month === prev.current ? 0 : month > prev.current ? 1 : -1
   prev.current = month
   return (
-    <DnD onDrop={(drag, drop) => moveItemTo(drag, drop.replace('day:', ''))} overlay={(id) => all.get(id) && <div className="w-40"><AgendaChip item={all.get(id)!} /></div>}>
+    <DnD onDrop={(drag, drop) => moveItemTo(drag, drop.replace('day:', ''))} overlay={(id) => all.get(id) && <AgendaChip item={all.get(id)!} />}>
       <div className="overflow-hidden rounded-xl">
       <AnimatePresence mode="popLayout" initial={false} custom={dir}>
       <motion.div key={month} custom={dir}
@@ -127,7 +127,7 @@ export function WeekGrid({ days, items, onAdd, hoursPerDay = 8, showLoad = true 
   const t = todayKey()
   const all = new Map(items.map((i) => [itemKey(i), i]))
   return (
-    <DnD onDrop={(drag, drop) => moveItemTo(drag, drop.replace('day:', ''))} overlay={(id) => all.get(id) && <div className="w-52"><WeekCard item={all.get(id)!} /></div>}>
+    <DnD onDrop={(drag, drop) => moveItemTo(drag, drop.replace('day:', ''))} overlay={(id) => all.get(id) && <WeekCard item={all.get(id)!} />}>
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-7 lg:overflow-visible">
         {days.map((k) => {
           const list = items.filter((i) => i.date === k)

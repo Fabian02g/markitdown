@@ -219,7 +219,7 @@ function Kanban({ tasks, onAdd, showSpace }: { tasks: Task[]; onAdd: (s: TaskSta
   return (
     <DnD
       onDrop={(id, col) => { const t = all.get(id); const st = col.replace('col:', '') as TaskStatus; if (t && t.status !== st) saveTask({ id, status: st }) }}
-      overlay={(id) => all.get(id) && <div className="w-72 rounded-xl border border-line bg-surface-2 shadow-2xl"><TaskRow task={all.get(id)!} compact /></div>}
+      overlay={(id) => all.get(id) && <div className="h-full w-full rounded-xl border border-line bg-surface-2"><TaskRow task={all.get(id)!} compact /></div>}
     >
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 md:grid md:grid-cols-4 md:overflow-visible">
         {TASK_STATUS_ORDER.map((st) => {

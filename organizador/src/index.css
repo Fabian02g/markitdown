@@ -153,3 +153,7 @@ body {
   .no-print { display: none !important; }
   body { background: #fff; color: #111; }
 }
+
+/* arrastrando: sin encaje de scroll para que el desplazamiento automático sea continuo */
+[data-dragging] .snap-x { scroll-snap-type: none; }
+[data-dragging], [data-dragging] * { user-select: none; -webkit-user-select: none; }
