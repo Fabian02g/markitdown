@@ -118,7 +118,7 @@ export default function Dashboard() {
   const overdueOld = d.overdue.filter((t) => t.due_date !== T)
 
   const header = (
-    <section className="card accent-glow overflow-hidden p-4 sm:p-7">
+    <section className="card accent-glow overflow-hidden px-4 py-3.5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -131,12 +131,12 @@ export default function Dashboard() {
               onBlur={(e) => { setEditPhrase(false); if (e.target.value.trim() && e.target.value !== phrase) saveProfile({ phrase: e.target.value.trim() }) }}
               onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
           ) : (
-            <button className="group mt-2 flex items-center gap-2 text-left text-[14px] text-muted hover:text-ink" onClick={() => setEditPhrase(true)} title="Editar frase">
+            <button className="group mt-2 flex items-center gap-2 text-left text-[13px] text-muted hover:text-ink sm:text-[14px]" onClick={() => setEditPhrase(true)} title="Editar frase">
               “{phrase}” <Pencil size={13} className="opacity-0 transition-opacity group-hover:opacity-100" />
             </button>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="hidden gap-2 sm:flex">
           <button className="btn" onClick={() => openModal({ type: 'piece', preset: { publish_date: T } })}><Megaphone size={15} />Contenido</button>
           <button className="btn btn-primary" onClick={() => openModal({ type: 'task' })}><Plus size={16} />Nueva tarea</button>
         </div>
@@ -185,16 +185,19 @@ export default function Dashboard() {
     </section>
   )
 
-  const prioritiesBlock = (d.top.length > 0 || wide) && (
+  // en el celular no repetir prioridades que ya están en "Hoy" (ahí se marcan con estrella)
+  const shownToday = new Set([...overdueOld.slice(0, 5).map((t) => t.id), ...today.filter((i) => i.kind === 'task').map((i) => i.task!.id)])
+  const topList = wide ? d.top : d.top.filter((t) => !shownToday.has(t.id))
+  const prioritiesBlock = (topList.length > 0 || wide) && (
     <section className="card card-pad">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="h2 flex items-center gap-2"><Star size={16} className="text-accent-2" />Mis prioridades</h2>
         <span className="inline-flex items-center gap-1 text-xs text-muted">Marcá <Star size={12} aria-label="estrella" /> en una tarea para fijarla acá</span>
       </div>
-      {d.top.length === 0
+      {topList.length === 0
         ? <Empty title="Sin prioridades para hoy">Agregá una tarea y marcala como prioridad del día.</Empty>
         : <div className="grid gap-2 md:grid-cols-3">
-            {d.top.map((t, i) => (
+            {topList.map((t, i) => (
               <motion.div layout key={t.id} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 className="min-w-0 rounded-xl border border-line bg-surface-2 p-1">
                 <div className="px-3 pt-2 text-[11px] font-semibold text-accent-2">Prioridad {i + 1}</div>

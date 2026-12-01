@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles, ArrowDown, ArrowUp, Bell, BellOff, Download, LogOut, Moon, Pencil, Plus, Smartphone, Sun, Upload, Trash2 } from 'lucide-react'
+import { Sparkles, ChevronDown, ArrowDown, ArrowUp, Bell, BellOff, Download, LogOut, Moon, Pencil, Plus, Smartphone, Sun, Upload, Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { SpaceEditor } from '../components/SpaceEditor'
 import { ReminderRules } from '../components/ReminderRules'
@@ -11,14 +11,24 @@ import { currentSubscription, disablePush, enablePush, forgetDevice, isIOS, isSt
 import { saveProfile, saveSpace, toast, useStore } from '../lib/store'
 import { supabase } from '../lib/supabase'
 import { setTheme, useTheme } from '../lib/theme'
+import { useMedia } from '../lib/useMedia'
 import type { Space } from '../lib/types'
 
-function Section({ id, title, desc, children }: { id?: string; title: string; desc?: string; children: React.ReactNode }) {
+function Section({ id, title, desc, children, defaultOpen }: { id?: string; title: string; desc?: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  // celular: secciones plegables para no recorrer casi 5 pantallas; se abre sola si se llega por enlace (#avisos)
+  const phone = useMedia('(max-width: 639px)')
+  const [open, setOpen] = useState(() => !!defaultOpen || (!!id && typeof location !== 'undefined' && location.hash === '#' + id))
+  const shown = !phone || open
   return (
     <section id={id} className="card card-pad scroll-mt-20">
-      <h2 className="h2">{title}</h2>
-      {desc && <p className="mt-0.5 text-xs text-muted">{desc}</p>}
-      <div className="mt-4">{children}</div>
+      {phone
+        ? <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] items-center gap-2 p-1 text-left">
+            <span className="flex-1"><span className="h2 block">{title}</span>{desc && !open && <span className="mt-0.5 block text-xs text-muted">{desc}</span>}</span>
+            <ChevronDown size={18} className={clsx('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
+          </button>
+        : <h2 className="h2">{title}</h2>}
+      {desc && shown && <p className="mt-0.5 text-xs text-muted">{desc}</p>}
+      {shown && <div className="mt-4">{children}</div>}
     </section>
   )
 }
@@ -59,7 +69,7 @@ export default function Config() {
     <>
       <PageHead title="Configuración" />
       <div className="grid gap-5 lg:grid-cols-2">
-        <Section title="Perfil y apariencia">
+        <Section title="Perfil y apariencia" defaultOpen>
           <div className="space-y-4">
             <Field label="Tu nombre (para el saludo)"><input className="input" defaultValue={profile.display_name} onBlur={(e) => e.target.value.trim() && saveProfile({ display_name: e.target.value.trim() })} /></Field>
             <Field label="Frase motivadora"><input className="input" defaultValue={profile.phrase} onBlur={(e) => saveProfile({ phrase: e.target.value })} /></Field>
@@ -109,7 +119,7 @@ export default function Config() {
                     <div key={d.id} className="flex items-center gap-2 text-xs">
                       <span className="flex-1">{d.device || 'Dispositivo'}{d.endpoint === myEndpoint && <span className="text-accent-2"> · este</span>}</span>
                       <span className="text-faint">{new Date(d.created_at).toLocaleDateString('es')}</span>
-                      <button className="text-faint hover:text-danger" aria-label="Quitar dispositivo" onClick={async () => { await supabase.from('push_subscriptions').delete().eq('id', d.id); loadDevices() }}><Trash2 size={13} /></button>
+                      <button className="grid h-9 w-9 place-items-center rounded-full text-faint hover:text-danger" aria-label="Quitar dispositivo" onClick={async () => { await supabase.from('push_subscriptions').delete().eq('id', d.id); loadDevices() }}><Trash2 size={13} /></button>
                     </div>
                   ))}
                 </div>

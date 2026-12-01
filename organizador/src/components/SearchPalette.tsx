@@ -49,20 +49,20 @@ export function SearchPalette() {
         ))}
         {results && results.tasks.map((t) => (
           <Item key={t.id} onClick={() => openModal({ type: 'task', id: t.id })}>
-            <ListTodo size={15} className="text-muted" /><span className="flex-1 truncate">{t.title}</span>
-            <span className="text-xs text-muted">{t.space_id && map.get(t.space_id)?.name} · {relDay(t.due_date)}</span>
+            <ListTodo size={15} className="text-muted" /><span className="min-w-0 flex-1"><span className="block truncate">{t.title}</span>
+            <span className="block truncate text-xs text-muted">{[t.space_id && map.get(t.space_id)?.name, relDay(t.due_date)].filter(Boolean).join(' · ')}</span></span>
           </Item>
         ))}
         {results && results.pieces.map((p) => (
           <Item key={p.id} onClick={() => openModal({ type: 'piece', id: p.id })}>
-            <TypeIcon type={p.type} size={15} className="text-muted" /><span className="flex-1 truncate">{p.title}</span>
-            <span className="text-xs text-muted">{map.get(p.space_id)?.name} · {PIECE_TYPE[p.type].label} · {relDay(p.publish_date)}</span>
+            <TypeIcon type={p.type} size={15} className="text-muted" /><span className="min-w-0 flex-1"><span className="block truncate">{p.title}</span>
+            <span className="block truncate text-xs text-muted">{[map.get(p.space_id)?.name, PIECE_TYPE[p.type].label, relDay(p.publish_date)].filter(Boolean).join(' · ')}</span></span>
           </Item>
         ))}
         {results && results.notes.map((x) => (
           <Item key={x.id} onClick={() => openModal({ type: 'note', id: x.id })}>
-            <StickyNote size={15} className="text-muted" /><span className="flex-1 truncate">{x.title || x.body.slice(0, 80)}</span>
-            <span className="text-xs text-muted">{x.category}</span>
+            <StickyNote size={15} className="text-muted" /><span className="min-w-0 flex-1"><span className="block truncate">{x.title || x.body.slice(0, 80)}</span>
+            <span className="block truncate text-xs text-muted">{x.category}</span></span>
           </Item>
         ))}
       </div>

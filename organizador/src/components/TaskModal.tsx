@@ -9,7 +9,7 @@ import { openModal, closeModal, deleteAttachment, deleteTask, openAttachment, sa
 import type { Priority, Subtask, Task, TaskStatus } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
 import { guessPieceType, looksLikeContent } from '../lib/contentHint'
-import { ConfirmButton, Dot, Field, Modal, TagInput } from './ui'
+import { ConfirmButton, Dot, Field, HScroll, Modal, TagInput } from './ui'
 
 type Draft = Omit<Task, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'completed_at' | 'sort'>
 
@@ -95,13 +95,14 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5">
+        {/* celular: espacios en una sola fila deslizable para que fecha y hora queden a la vista */}
+        <HScroll className="-mx-1 gap-1.5 px-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {spaces.map((s) => (
             <button type="button" key={s.id} onClick={() => up('space_id', s.id)} className={clsx('chip', d.space_id === s.id && 'chip-on')}>
               <Dot color={s.color} size={7} />{s.name}
             </button>
           ))}
-        </div>
+        </HScroll>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Field label="Fecha" className="col-span-1 sm:col-span-1">
@@ -121,12 +122,12 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
             </select>
           </Field>
         </div>
-        <div className="-mt-1 flex flex-wrap gap-1.5">
+        <HScroll className="-mx-1 -mt-1 gap-1.5 px-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {[['Hoy', todayKey()], ['Mañana', addDaysKey(todayKey(), 1)], ['En una semana', addDaysKey(todayKey(), 7)]].map(([l, k]) => (
             <button type="button" key={l} className={clsx('chip', d.due_date === k && 'chip-on')} onClick={() => up('due_date', k)}>{l}</button>
           ))}
           <button type="button" className={clsx('chip', !d.due_date && 'chip-on')} onClick={() => up('due_date', null)}>Sin fecha</button>
-        </div>
+        </HScroll>
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Categoría">

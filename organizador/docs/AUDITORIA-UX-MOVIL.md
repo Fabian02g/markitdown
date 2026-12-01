@@ -58,3 +58,21 @@ Sin desbordes laterales ni errores de página en ninguna vista.
 - Portal del cliente: grilla tipo Instagram, y Aprobar / Cambios / Comentar claros.
 - Captura rápida: crear una tarea en 3 toques.
 - Hoy sale, menú lateral, barra inferior, arrastre en Semana (corregido), sin desbordes.
+
+## Resultado después de aplicar todo (misma cuenta y mismo recorrido)
+
+| | Antes | Ahora |
+|---|---|---|
+| Campos que hacen zoom en iPhone | 7–14 por formulario | 0 |
+| Controles < 32 px (pantallas) | hasta 44 (Config) | 0 |
+| Texto < 12 px (pantallas) | hasta 91 (Semana) | 0 |
+| Scroll del formulario de publicación (editar / nueva) | 1553 / 1024 px | 419 / 158 px |
+| Mi semana (largo) | 2,3 pantallas, días abajo | 1,8 pantallas, días arriba |
+| Panel (largo) | 4,3 pantallas | 3,8 pantallas |
+| Configuración (largo) | 4,8 pantallas | 1,9 pantallas (secciones plegables) |
+| Atrás con una ventana abierta | cambiaba de página | cierra la ventana |
+| Campana de avisos | texto encimado, emojis | fondo sólido, íconos, sin textos repetidos |
+| Accesibilidad (axe, 19 vistas) | 0 | 0 |
+
+Pruebas en verde: e2e, toques, auditoría, acuerdos, novedades, tema, arrastre (dedo y mouse) y barra inferior.
+Migración `0008_avisos_sin_repetir.sql` aplicada (avisos de reuniones sin "Reunión: Reunión…").

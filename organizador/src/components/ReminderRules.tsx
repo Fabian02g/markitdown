@@ -24,7 +24,7 @@ export function ReminderRules({ value, defaults, onChange, fixed }: { value: str
         {list.map((r) => (
           <span key={r} className="chip chip-on">
             {ruleLabel(r)}
-            <button type="button" className="-mr-1.5 grid h-6 w-6 place-items-center rounded-full hover:bg-surface-3" onClick={() => toggle(r)} aria-label={`Quitar ${ruleLabel(r)}`}><X size={12} /></button>
+            <button type="button" className="-mr-1.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full hover:bg-surface-3" onClick={() => toggle(r)} aria-label={`Quitar ${ruleLabel(r)}`}><X size={12} /></button>
           </span>
         ))}
       </div>

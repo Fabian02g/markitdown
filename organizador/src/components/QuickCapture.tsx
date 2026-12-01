@@ -5,7 +5,7 @@ import { addDaysKey, todayKey } from '../lib/dates'
 import { looksLikeContent } from '../lib/contentHint'
 import { useSpaces } from '../lib/selectors'
 import { closeModal, openModal, saveNote, savePiece, saveTask, toast } from '../lib/store'
-import { Dot, Modal } from './ui'
+import { Dot, HScroll, Modal } from './ui'
 
 type Kind = 'task' | 'note' | 'piece'
 
@@ -67,19 +67,19 @@ export function QuickCapture() {
             <Clapperboard size={16} className="shrink-0 text-accent-2" /><span><b className="text-ink">¿Es una publicación?</b> Tocá para guardarla en el calendario editorial.</span>
           </button>
         )}
-        <div className="flex flex-wrap gap-1.5">
+        <HScroll className="-mx-1 gap-1.5 px-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {kind === 'note' && <button type="button" className={clsx('chip', !space && 'chip-on')} onClick={() => setSpace(null)}>General</button>}
           {available.map((s) => (
             <button type="button" key={s.id} className={clsx('chip', space === s.id && 'chip-on')} onClick={() => setSpace(s.id)}><Dot color={s.color} size={7} />{s.name}</button>
           ))}
-        </div>
+        </HScroll>
         {kind !== 'note' && (
           <div className="flex flex-wrap items-center gap-1.5">
             {[['Hoy', todayKey()], ['Mañana', addDaysKey(todayKey(), 1)]].map(([l, k]) => (
               <button type="button" key={l} className={clsx('chip', date === k && 'chip-on')} onClick={() => setDate(k)}>{l}</button>
             ))}
-            <input type="date" className="input h-7 w-auto rounded-full px-2.5 text-xs" value={date ?? ''} onChange={(e) => setDate(e.target.value || null)} aria-label="Fecha" />
-            <input type="time" className="input h-7 w-auto rounded-full px-2.5 text-xs" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Hora" />
+            <input type="date" className="input h-7 w-auto rounded-full px-2.5 text-xs max-sm:h-9" value={date ?? ''} onChange={(e) => setDate(e.target.value || null)} aria-label="Fecha" />
+            <input type="time" className="input h-7 w-auto rounded-full px-2.5 text-xs max-sm:h-9" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Hora" />
             <button type="button" className={clsx('chip', !date && 'chip-on')} onClick={() => setDate(null)}>Sin fecha</button>
           </div>
         )}

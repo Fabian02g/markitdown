@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { Pin, Plus, Search, StickyNote, Zap } from 'lucide-react'
-import { Dot, Empty, PageHead } from '../components/ui'
+import { Dot, Empty, PageHead, HScroll } from '../components/ui'
 import { normalize, useSpaceMap, useSpaces } from '../lib/selectors'
 import { openModal, saveNote, toast, useStore } from '../lib/store'
 import type { Note } from '../lib/types'
@@ -70,10 +70,10 @@ export default function Notas() {
           <option value="all">Todos los espacios</option><option value="none">Sin vincular</option>
           {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <HScroll className="gap-1.5">
           <button className={clsx('chip shrink-0', cat === 'all' && 'chip-on')} onClick={() => setCat('all')}>Todas</button>
           {cats.map((c) => <button key={c} className={clsx('chip shrink-0', cat === c && 'chip-on')} onClick={() => setCat(c)}>{c}</button>)}
-        </div>
+        </HScroll>
       </div>
       {list.length === 0 ? <Empty icon={<StickyNote size={20} />} title={notes.length ? 'Sin resultados' : 'Todavía no hay notas'}>Usá el botón + desde cualquier pantalla para capturar una idea.</Empty>
         : <div className="columns-1 gap-3 sm:columns-2 xl:columns-3">{list.map((n) => <NoteCard key={n.id} note={n} />)}</div>}

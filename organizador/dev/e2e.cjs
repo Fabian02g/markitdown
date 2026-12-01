@@ -145,7 +145,8 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
   // recordatorios programados
   await page.getByRole('button', { name: 'Próximos recordatorios' }).click()
   await page.waitForTimeout(300)
-  const rem = await page.locator('text=Publicar carrusel: Mitos de la ansiedad').count()
+  // la campana muestra el título y, debajo, el tipo de aviso
+  const rem = await page.locator('button').filter({ hasText: 'Mitos de la ansiedad' }).filter({ hasText: 'Publicar carrusel' }).count()
   ok(rem === 3, `3 recordatorios programados para el carrusel (hay ${rem})`)
   await page.screenshot({ path: `${OUT}/06-recordatorios.png` })
   await page.keyboard.press('Escape'); await page.mouse.click(10, 10)

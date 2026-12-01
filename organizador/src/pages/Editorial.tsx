@@ -5,7 +5,7 @@ import { Plus, Clapperboard } from 'lucide-react'
 import { MonthGrid, MonthNav } from '../components/Calendar'
 import { PieceRow } from '../components/Content'
 import { DnD, Draggable, Droppable } from '../components/dnd'
-import { Dot, Empty, PageHead, Progress, Segmented } from '../components/ui'
+import { Dot, Empty, PageHead, Progress, Segmented, HScroll } from '../components/ui'
 import { PIECE_STATUS, PIECE_STATUS_ORDER, PLAN_STAGES } from '../lib/constants'
 import { todayKey } from '../lib/dates'
 import { byPublish, toAgenda, useClients, useSpaceMap } from '../lib/selectors'
@@ -40,16 +40,16 @@ export default function Editorial() {
         <button className="btn btn-primary" onClick={() => openModal({ type: 'piece', preset: client !== 'all' ? { space_id: client } : {} })}><Plus size={16} />Nueva pieza</button>
       </PageHead>
 
-      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <HScroll className="mb-4 gap-1.5 pb-1">
         <button className={clsx('chip shrink-0', client === 'all' && 'chip-on')} onClick={() => setClient('all')}>Todas las marcas</button>
         {clients.map((c) => <button key={c.id} className={clsx('chip shrink-0', client === c.id && 'chip-on')} onClick={() => setClient(c.id)}><Dot color={c.color} size={7} />{c.name}</button>)}
-      </div>
+      </HScroll>
 
       <div className="card card-pad">
         <MonthNav month={month} onChange={setMonth}>
-          <div className="ml-auto overflow-x-auto no-scrollbar">
+          <HScroll className="max-w-full sm:ml-auto">
             <Segmented value={view} onChange={setView} options={[['cal', 'Calendario'], ['list', 'Lista'], ['board', 'Por estado'], ['plans', 'Por cliente']]} />
-          </div>
+          </HScroll>
         </MonthNav>
 
         {view === 'cal' && <MonthGrid month={month} items={agenda} maxPerDay={5}

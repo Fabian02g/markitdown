@@ -157,3 +157,30 @@ body {
 /* arrastrando: sin encaje de scroll para que el desplazamiento automático sea continuo */
 [data-dragging] .snap-x { scroll-snap-type: none; }
 [data-dragging], [data-dragging] * { user-select: none; -webkit-user-select: none; }
+
+/* ===== Celular / pantallas táctiles ===== */
+@media (pointer: coarse), (max-width: 639px) {
+  /* iOS agranda la pantalla al tocar un campo con letra menor a 16 px */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select { font-size: 16px !important; }
+  /* áreas táctiles cómodas para el dedo */
+  .chip { min-height: 36px; padding-inline: 12px; font-size: 13px; }
+  .seg > button { min-height: 36px; font-size: 13px; }
+  .btn-sm { min-height: 36px; }
+  .btn-icon { min-width: 40px; min-height: 40px; }
+  /* casillas un poco más grandes */
+  input[type=checkbox] { min-width: 22px; min-height: 22px; }
+  .link-sm { min-height: 40px; padding-inline: 4px; }
+}
+@media (max-width: 639px) {
+  /* datos secundarios legibles: nada por debajo de 12 px */
+  .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-xs { font-size: 12px; }
+  .text-\[11\.5px\] { font-size: 12.5px; }
+}
+
+/* fila deslizable horizontal: un degradado en el borde avisa que hay más */
+.hscroll { display: flex; overflow-x: auto; padding-block: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.hscroll.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.hscroll.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.hscroll > * { flex-shrink: 0; }

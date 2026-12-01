@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { DayList, MonthGrid, MonthNav } from '../components/Calendar'
-import { PageHead, Segmented } from '../components/ui'
+import { PageHead, Segmented, HScroll } from '../components/ui'
 import { addDaysKey, todayKey } from '../lib/dates'
 import { useAgenda } from '../lib/selectors'
 import { openModal } from '../lib/store'
@@ -25,9 +25,9 @@ export default function Agenda() {
       <PageHead title="Mi agenda">
         <button className="btn btn-primary" onClick={() => openModal({ type: 'task', preset: { due_date: day } })}><Plus size={16} />Agendar</button>
       </PageHead>
-      <div className="mb-4 overflow-x-auto no-scrollbar">
+      <HScroll className="mb-4">
         <Segmented value={f} onChange={setF} options={[['all', 'Todo'], ['fijo', 'Trabajo fijo'], ['cliente', 'Freelance'], ['personal', 'Personal'], ['contenido', 'Publicaciones']]} />
-      </div>
+      </HScroll>
       <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
         <section className="card card-pad">
           <MonthNav month={month} onChange={setMonth} />

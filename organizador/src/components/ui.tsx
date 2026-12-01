@@ -9,6 +9,53 @@ export const ink = (color: string) => `color-mix(in srgb, ${color} var(--ink-mix
 
 const isMobile = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches
 
+/** Fila que se desliza de costado; un degradado en el borde avisa que hay más opciones */
+export function HScroll({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState({ l: false, r: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const upd = () => setEdges({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+    upd()
+    el.addEventListener('scroll', upd, { passive: true })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null
+    ro?.observe(el); if (el.firstElementChild) ro?.observe(el.firstElementChild)
+    return () => { el.removeEventListener('scroll', upd); ro?.disconnect() }
+  }, [])
+  return <div ref={ref} className={clsx('hscroll', edges.l && 'more-left', edges.r && 'more-right', className)}>{children}</div>
+}
+
+/* ---- Botón/gesto "atrás" del teléfono: cierra la ventana abierta en vez de cambiar de página ---- */
+const modalStack: { id: string; close: () => void }[] = []
+let skipPop = 0
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    if (skipPop > 0) { skipPop--; return }
+    const top = modalStack[modalStack.length - 1]
+    if (top && (history.state as { __modal?: string } | null)?.__modal !== top.id) top.close()
+  })
+}
+function useBackCloses(open: boolean, onClose: () => void) {
+  const id = useRef(Math.random().toString(36).slice(2)).current
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!open) return
+    const entry = { id, close: () => closeRef.current() }
+    modalStack.push(entry)
+    if ((history.state as { __modal?: string } | null)?.__modal !== id) history.pushState({ ...(history.state ?? {}), __modal: id }, '')
+    return () => {
+      const i = modalStack.indexOf(entry); if (i >= 0) modalStack.splice(i, 1)
+      // si se cerró con la X / afuera / deslizando, sacar la entrada que agregamos (sin mover la página)
+      setTimeout(() => {
+        if (modalStack.some((m) => m.id === id)) return // se volvió a abrir enseguida
+        if ((history.state as { __modal?: string } | null)?.__modal === id) { skipPop++; history.back() }
+      }, 0)
+    }
+  }, [open, id])
+}
+
 export function Modal({ open = true, onClose, title, children, footer, wide }: {
   open?: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean
 }) {
@@ -17,6 +64,7 @@ export function Modal({ open = true, onClose, title, children, footer, wide }: {
   const present = useIsPresent()
   const dragY = useMotionValue(0)
   const touch = useRef<number | null>(null)
+  useBackCloses(open && present, onClose)
   useEffect(() => {
     if (!open) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -151,10 +199,10 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (c: 
     <div className="flex flex-wrap items-center gap-2">
       {PALETTE.map((c) => (
         <button key={c} type="button" onClick={() => onChange(c)} aria-label={`Color ${c}`}
-          className={clsx('h-7 w-7 rounded-full transition-transform hover:scale-110', value === c && 'ring-2 ring-offset-2 ring-offset-[var(--surface)]')}
+          className={clsx('h-7 w-7 max-sm:h-9 max-sm:w-9 rounded-full transition-transform hover:scale-110', value === c && 'ring-2 ring-offset-2 ring-offset-[var(--surface)]')}
           style={{ background: c, ['--tw-ring-color' as string]: c }} />
       ))}
-      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-9 cursor-pointer rounded border border-line bg-transparent" aria-label="Color personalizado" />
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-7 w-9 max-sm:h-9 max-sm:w-11 cursor-pointer rounded border border-line bg-transparent" aria-label="Color personalizado" />
     </div>
   )
 }

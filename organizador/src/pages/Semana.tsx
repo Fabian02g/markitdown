@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import clsx from 'clsx'
 import { WeekGrid, WeekCard, itemKey } from '../components/Calendar'
-import { PageHead, Segmented, Dot } from '../components/ui'
+import { PageHead, Segmented, Dot, HScroll } from '../components/ui'
+import { useMedia } from '../lib/useMedia'
 import { addDaysKey, fmt, fmtMinutes, todayKey, weekDays } from '../lib/dates'
 import { useAgenda, useSpaces } from '../lib/selectors'
 import { openModal, useStore } from '../lib/store'
@@ -18,6 +19,9 @@ export default function Semana() {
   const all = useAgenda()
   const days = weekDays(anchor)
   const T = todayKey()
+  const phone = useMedia('(max-width: 639px)')
+  const [showStats, setShowStats] = useState(false)
+  const [showOverdue, setShowOverdue] = useState(false)
 
   const filtered = useMemo(() => all.filter((i) => {
     if (space !== 'all' && i.space?.id !== space) return false
@@ -40,6 +44,19 @@ export default function Semana() {
         <button className="btn btn-icon" onClick={() => setAnchor(addDaysKey(anchor, 7))} aria-label="Semana siguiente"><ChevronRight size={17} /></button>
       </PageHead>
 
+      {phone && (
+        // celular: el resumen en una línea; los días (lo que más se usa) quedan arriba
+        <button type="button" onClick={() => setShowStats(!showStats)} aria-expanded={showStats}
+          className="mb-3 flex w-full items-center gap-x-3 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2.5 text-left text-[13px]">
+          <span className="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <span><b className="tabular-nums">{week.filter((i) => !i.done).length}</b> <span className="text-muted">pendientes</span></span>
+            <span><b className="tabular-nums">{pubs.filter((p) => p.done).length}/{pubs.length}</b> <span className="text-muted">publicadas</span></span>
+            <span className={clsx(mins > capacity && 'font-medium text-warn')}><b className="tabular-nums">{fmtMinutes(mins)}</b> <span className={mins > capacity ? '' : 'text-muted'}>{mins > capacity ? 'sobrecarga' : `de ${Math.round(capacity / 60)} h`}</span></span>
+          </span>
+          <ChevronDown size={16} className={clsx('shrink-0 text-muted transition-transform', showStats && 'rotate-180')} />
+        </button>
+      )}
+      {(!phone || showStats) && (
       <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <div className="card p-3 sm:p-5"><div className="text-[12px] text-muted">Pendientes de la semana</div><div className="mt-1 text-2xl font-semibold tabular-nums">{week.filter((i) => !i.done).length}</div></div>
         <div className="card p-3 sm:p-5"><div className="text-[12px] text-muted">Publicadas</div><div className="mt-1 text-2xl font-semibold tabular-nums">{pubs.filter((p) => p.done).length}<span className="text-sm text-muted"> / {pubs.length}</span></div></div>
@@ -54,9 +71,11 @@ export default function Semana() {
         </div>
       </div>
 
+      )}
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="overflow-x-auto no-scrollbar"><Segmented value={f} onChange={setF} options={[['all', 'Todo'], ['fijo', 'Trabajo fijo'], ['cliente', 'Freelance'], ['personal', 'Personal'], ['contenido', 'Publicaciones']]} /></div>
-        <select className="input h-9 w-auto text-[13px]" value={space} onChange={(e) => setSpace(e.target.value)} aria-label="Espacio">
+        <HScroll className="max-w-full"><Segmented value={f} onChange={setF} options={[['all', 'Todo'], ['fijo', 'Trabajo fijo'], ['cliente', 'Freelance'], ['personal', 'Personal'], ['contenido', 'Publicaciones']]} /></HScroll>
+        <select className="input h-9 w-auto text-[13px] max-sm:h-10" value={space} onChange={(e) => setSpace(e.target.value)} aria-label="Espacio">
           <option value="all">Todos los espacios</option>
           {spaces.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
@@ -64,8 +83,12 @@ export default function Semana() {
 
       {overdueAll.length > 0 && days[0] <= T && T <= days[6] && (
         <section className="card mb-4 border-danger/30 p-3">
-          <div className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold text-danger"><AlertTriangle size={15} />Atrasadas ({overdueAll.length}) — abrilas para reprogramar</div>
-          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">{overdueAll.slice(0, 8).map((i) => <WeekCard key={itemKey(i)} item={i} />)}</div>
+          {phone
+            ? <button type="button" onClick={() => setShowOverdue(!showOverdue)} aria-expanded={showOverdue} className="flex min-h-9 w-full items-center gap-2 px-1 text-left text-[13px] font-semibold text-danger">
+                <AlertTriangle size={15} /><span className="flex-1">Atrasadas ({overdueAll.length})</span><span className="text-xs font-medium text-muted">{showOverdue ? 'Ocultar' : 'Ver'}</span>
+                <ChevronDown size={15} className={clsx('text-muted transition-transform', showOverdue && 'rotate-180')} /></button>
+            : <div className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold text-danger"><AlertTriangle size={15} />Atrasadas ({overdueAll.length}) — abrilas para reprogramar</div>}
+          {(!phone || showOverdue) && <div className="mt-2 grid gap-1.5 sm:mt-0 sm:grid-cols-2 lg:grid-cols-4">{overdueAll.slice(0, 8).map((i) => <WeekCard key={itemKey(i)} item={i} />)}</div>}
         </section>
       )}
 

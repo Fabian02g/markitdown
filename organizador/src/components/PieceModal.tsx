@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import clsx from 'clsx'
 import { useShallow } from 'zustand/react/shallow'
-import { CheckCircle2, ExternalLink, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ExternalLink, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react'
 import { APPROVAL, CHANNELS, PIECE_STATUS, PIECE_STATUS_ORDER, PIECE_TYPE, PILLARS } from '../lib/constants'
 import { hm, fmt, localDay } from '../lib/dates'
 import { useClients } from '../lib/selectors'
@@ -9,7 +9,8 @@ import { addComment, closeModal, deletePiece, normalizeUrl, removeCover, resolve
 import { coverUrl } from '../lib/supabase'
 import type { Approval, Piece, PieceStatus, PieceType } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
-import { Badge, ConfirmButton, Dot, Field, Modal } from './ui'
+import { Badge, ConfirmButton, Dot, Field, HScroll, Modal } from './ui'
+import { useMedia } from '../lib/useMedia'
 import { TypeIcon } from './TypeIcon'
 
 type Draft = Omit<Piece, 'id' | 'user_id' | 'created_at' | 'updated_at'>
@@ -36,6 +37,8 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   const initial = useRef<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [reply, setReply] = useState('')
+  const phone = useMedia('(max-width: 767px)')
+  const [more, setMore] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
@@ -80,52 +83,46 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   }
 
   const vid = driveId(d.video_url)
+  const filled = [d.copy.trim() && 'Copy', d.production_date && 'Producción', d.delivery_date && 'Entrega', (d.design_url || d.video_url) && 'Links',
+    d.notes.trim() && 'Observaciones', d.is_extra && 'Extra', d.is_paid && 'Pauta'].filter(Boolean) as string[]
 
-  return (
-    <Modal
-      wide onClose={requestClose}
-      title={existing ? 'Editar pieza' : 'Nueva pieza de contenido'}
-      footer={<>
-        {existing && <ConfirmButton className="btn-ghost mr-auto text-danger" onConfirm={() => { saved.current = true; deletePiece(existing); closeModal() }}><Trash2 size={15} />Eliminar</ConfirmButton>}
-        <button className="btn btn-ghost" onClick={requestClose}>Cancelar</button>
-        <button className="btn btn-primary" onClick={() => submit()} disabled={saving || uploading}>{saving ? 'Guardando…' : 'Guardar'}</button>
-      </>}
-    >
-      <form onSubmit={submit} className="grid gap-5 md:grid-cols-[1fr_260px]">
-        <div className="space-y-4">
+  const titleEl = (<>
           <input autoFocus={!existing} className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-faint" placeholder="Título o tema"
             value={d.title} onChange={(e) => up('title', e.target.value)} />
-
-          <div className="flex flex-wrap gap-1.5">
+  </>)
+  const clientChips = (<>
             {clients.map((c) => (
               <button type="button" key={c.id} className={clsx('chip', d.space_id === c.id && 'chip-on')} onClick={() => up('space_id', c.id)}>
                 <Dot color={c.color} size={7} />{c.name}
               </button>
             ))}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
+  </>)
+  const typeChips = (<>
             {(Object.keys(PIECE_TYPE) as PieceType[]).map((t) => (
               <button type="button" key={t} className={clsx('chip', d.type === t && 'chip-on')} onClick={() => up('type', t)}>
                 <TypeIcon type={t} size={13} />{PIECE_TYPE[t].label}
               </button>
             ))}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+  </>)
+  const publishFields = (<>
             <Field label="Publicación"><input type="date" className="input" value={d.publish_date ?? ''} onChange={(e) => up('publish_date', e.target.value || null)} /></Field>
             <Field label="Hora"><input type="time" className="input" disabled={!d.publish_date} value={hm(d.publish_time)} onChange={(e) => up('publish_time', e.target.value || null)} /></Field>
+  </>)
+  const prodFields = (<>
             <Field label="Producción"><input type="date" className="input" value={d.production_date ?? ''} onChange={(e) => up('production_date', e.target.value || null)} /></Field>
             <Field label="Entrega / aprobación"><input type="date" className="input" value={d.delivery_date ?? ''} onChange={(e) => up('delivery_date', e.target.value || null)} /></Field>
-          </div>
-
+  </>)
+  const conceptField = (<>
           <Field label="Idea / concepto (lo ve el cliente)">
             <textarea rows={2} className="input" value={d.concept} onChange={(e) => up('concept', e.target.value)} placeholder="De qué trata, qué se va a mostrar…" />
           </Field>
+  </>)
+  const copyField = (<>
           <Field label="Copy / caption">
             <textarea rows={4} className="input" value={d.copy} onChange={(e) => up('copy', e.target.value)} />
           </Field>
-
+  </>)
+  const imagesField = (<>
           <div>
             <span className="label">Diseños e imágenes</span>
             <div className="flex flex-wrap gap-2">
@@ -134,7 +131,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                   <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
                   <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
                   <button type="button" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
-                    className="absolute right-0.5 top-0.5 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
+                    className="absolute right-0.5 top-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
                 </div>
               ))}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
@@ -144,16 +141,19 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
             </div>
           </div>
-
+  </>)
+  const linksFields = (<>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Link al diseño (Canva, Drive, Figma…)"><input className="input" value={d.design_url} onChange={(e) => up('design_url', e.target.value)} placeholder="https://" /></Field>
             <Field label="Video en Google Drive"><input className="input" value={d.video_url} onChange={(e) => up('video_url', e.target.value)} placeholder="Link para compartir" /></Field>
           </div>
           {d.video_url && !vid && <p className="-mt-2 text-xs text-danger">Ese link no parece de Google Drive.</p>}
           {vid && <iframe src={`https://drive.google.com/file/d/${vid}/preview`} className="aspect-video w-full rounded-xl border border-line" allow="autoplay" title="Video" />}
-
+  </>)
+  const notesField = (<>
           <Field label="Observaciones (solo vos)"><textarea rows={2} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
-
+  </>)
+  const commentsBlock = (<>
           {existing && (
             <div className="rounded-2xl border border-line p-3">
               <div className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><MessageSquare size={15} />Comentarios del cliente</div>
@@ -167,7 +167,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                       {c.kind === 'cambios' && <Badge color="#f87171">Pidió cambios</Badge>}
                       <span>{new Date(c.created_at).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                       {c.author === 'cliente' && (
-                        <button type="button" className="ml-auto inline-flex items-center gap-1 hover:text-ink" onClick={() => resolveComment(c)}>
+                        <button type="button" className="link-sm ml-auto inline-flex items-center gap-1 hover:text-ink" onClick={() => resolveComment(c)}>
                           <CheckCircle2 size={12} />{c.resolved ? 'Reabrir' : 'Resuelto'}
                         </button>
                       )}
@@ -183,20 +183,22 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
               </div>
             </div>
           )}
-        </div>
-
-        <aside className="space-y-4">
+  </>)
+  const statusField = (<>
           <Field label="Estado">
             <select className="input" value={d.status} onChange={(e) => up('status', e.target.value as PieceStatus)}>
               {PIECE_STATUS_ORDER.map((k) => <option key={k} value={k}>{PIECE_STATUS[k].label}</option>)}
             </select>
           </Field>
+  </>)
+  const approvalField = (<>
           <Field label="Aprobación del cliente">
             <select className="input" value={d.approval} onChange={(e) => up('approval', e.target.value as Approval)}>
               {Object.entries(APPROVAL).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
           </Field>
-
+  </>)
+  const publishedBlock = (<>
           {d.status === 'publicado' ? (
             <div className="rounded-xl border border-ok/30 bg-ok/10 p-3 text-sm">
               <div className="flex items-center gap-1.5 font-medium text-ok"><CheckCircle2 size={15} />Publicada</div>
@@ -208,7 +210,8 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
               <CheckCircle2 size={15} />Marcar como publicada
             </button>
           )}
-
+  </>)
+  const channelsField = (<>
           <div>
             <span className="label">Redes</span>
             <div className="flex flex-wrap gap-1.5">
@@ -218,10 +221,14 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
               ))}
             </div>
           </div>
+  </>)
+  const pillarField = (<>
           <Field label="Pilar">
             <input className="input" list="pillars" value={d.pillar} onChange={(e) => up('pillar', e.target.value)} />
             <datalist id="pillars">{PILLARS.map((p) => <option key={p} value={p} />)}</datalist>
           </Field>
+  </>)
+  const checksBlock = (<>
           <div className="space-y-2 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.share_with_client} onChange={(e) => up('share_with_client', e.target.checked)} />Mostrar al cliente</label>
             <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.is_extra} onChange={(e) => up('is_extra', e.target.checked)} />Extra (fuera del acuerdo)</label>
@@ -234,11 +241,89 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
             )}
             <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.is_paid} onChange={(e) => up('is_paid', e.target.checked)} />Lleva pauta</label>
           </div>
+  </>)
+  const remindersBlock = (<>
           {d.publish_date && d.status !== 'publicado' && (
             <ReminderRules value={d.reminder_rules} defaults={profile?.piece_rules ?? []} onChange={(v) => up('reminder_rules', v)} />
           )}
+  </>)
+  const openDesign = (<>
           {d.design_url && <a className="btn btn-sm w-full" href={d.design_url} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} />Abrir diseño</a>}
-        </aside>
+  </>)
+
+  return (
+    <Modal
+      wide onClose={requestClose}
+      title={existing ? 'Editar pieza' : 'Nueva pieza de contenido'}
+      footer={<>
+        {existing && <ConfirmButton className="btn-ghost mr-auto text-danger" onConfirm={() => { saved.current = true; deletePiece(existing); closeModal() }}><Trash2 size={15} />Eliminar</ConfirmButton>}
+        <button className="btn btn-ghost" onClick={requestClose}>Cancelar</button>
+        <button className="btn btn-primary" onClick={() => submit()} disabled={saving || uploading}>{saving ? 'Guardando…' : 'Guardar'}</button>
+      </>}
+    >
+      <form onSubmit={submit} className={clsx(phone ? 'space-y-4' : 'grid gap-5 md:grid-cols-[1fr_260px]')}>
+        {phone ? (
+          // celular: primero lo de siempre; lo ocasional queda en "Más detalles"
+          <>
+            {titleEl}
+            <HScroll className="-mx-1 gap-1.5 px-1">{clientChips}</HScroll>
+            <HScroll className="-mx-1 gap-1.5 px-1">{typeChips}</HScroll>
+            <div className="grid grid-cols-2 gap-3">{publishFields}</div>
+            <div className="grid grid-cols-2 gap-3">{statusField}{approvalField}</div>
+            {conceptField}
+            {imagesField}
+            {commentsBlock}
+            <div className="rounded-2xl border border-line">
+              <button type="button" aria-expanded={more} className="flex min-h-12 w-full items-center gap-2 px-3 text-left"
+                onClick={(e) => { const el = e.currentTarget; setMore(!more); if (!more) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60) }}>
+                <span className="flex-1">
+                  <span className="block text-[14px] font-medium">Más detalles</span>
+                  <span className="block text-xs text-muted">{filled.length ? filled.join(' · ') : 'Copy, fechas de producción y entrega, links, redes, extra'}</span>
+                </span>
+                <ChevronDown size={18} className={clsx('shrink-0 text-muted transition-transform', more && 'rotate-180')} />
+              </button>
+              {more && (
+                <div className="space-y-4 border-t border-line p-3 fade-in">
+                  <div className="grid grid-cols-2 gap-3">{prodFields}</div>
+                  {copyField}
+                  {linksFields}
+                  {notesField}
+                  {publishedBlock}
+                  {channelsField}
+                  {pillarField}
+                  {checksBlock}
+                  {remindersBlock}
+                  {openDesign}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-4">
+              {titleEl}
+              <div className="flex flex-wrap gap-1.5">{clientChips}</div>
+              <div className="flex flex-wrap gap-1.5">{typeChips}</div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{publishFields}{prodFields}</div>
+              {conceptField}
+              {copyField}
+              {imagesField}
+              {linksFields}
+              {notesField}
+              {commentsBlock}
+            </div>
+            <aside className="space-y-4">
+              {statusField}
+              {approvalField}
+              {publishedBlock}
+              {channelsField}
+              {pillarField}
+              {checksBlock}
+              {remindersBlock}
+              {openDesign}
+            </aside>
+          </>
+        )}
         <button type="submit" hidden />
       </form>
     </Modal>

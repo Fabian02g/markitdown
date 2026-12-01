@@ -49,10 +49,15 @@ const R = []; const note = (k, v) => { R.push([k, v]); console.log(k.padEnd(34),
   await p.getByRole('button', { name: 'Captura rápida' }).click(); await p.waitForTimeout(600); await shot('captura'); note('modal captura rápida', { ...(await dialogInfo()), ...(await metrics('[role=dialog]')) })
   await p.getByRole('dialog').getByRole('textbox').first().tap(); await p.waitForTimeout(400)
   await p.keyboard.press('Escape'); await p.waitForTimeout(400)
-  await p.getByRole('button', { name: 'Nueva tarea' }).first().click(); await p.waitForTimeout(700); await shot('nueva-tarea'); note('modal nueva tarea', { ...(await dialogInfo()), ...(await metrics('[role=dialog]')) })
+  await p.goto(BASE + '/tareas'); await p.waitForTimeout(900)
+  await p.getByRole('button', { name: 'Tarea', exact: true }).click(); await p.waitForTimeout(700); await shot('nueva-tarea'); note('modal nueva tarea', { ...(await dialogInfo()), ...(await metrics('[role=dialog]')) })
   // gesto atrás con modal abierto
-  const urlA = p.url(); await p.goBack().catch(() => {}); await p.waitForTimeout(700)
+  const urlA = p.url(); await p.goBack().catch(() => {}); await p.waitForTimeout(900)
   note('atrás con modal abierto', { modalSigue: await p.getByRole('dialog').isVisible().catch(() => false), url: p.url().replace(BASE, ''), antes: urlA.replace(BASE, '') })
+  // y cerrar con la X no debe mover la página
+  await p.getByRole('button', { name: 'Tarea', exact: true }).click(); await p.waitForTimeout(600)
+  await p.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).first().click(); await p.waitForTimeout(900)
+  note('cerrar con X', { url: p.url().replace(BASE, ''), modalSigue: await p.getByRole('dialog').isVisible().catch(() => false) })
   await p.goto(BASE + '/tareas'); await p.waitForTimeout(1000)
   await p.locator('[data-task-row]').first().locator('button').nth(1).click(); await p.waitForTimeout(700); await shot('editar-tarea'); note('modal editar tarea', { ...(await dialogInfo()), ...(await metrics('[role=dialog]')) })
   await p.keyboard.press('Escape'); await p.waitForTimeout(400)

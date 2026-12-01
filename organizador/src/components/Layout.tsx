@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate, useNavigationType, useOutlet } from 
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { ConfettiLayer, ease } from './motion'
 import { WhatsNew } from './WhatsNew'
-import { RefreshCw, Sun, Moon } from 'lucide-react'
+import { RefreshCw, Sun, Moon, Clock, Megaphone } from 'lucide-react'
 import { toggleTheme, useTheme } from '../lib/theme'
 import { loadAll } from '../lib/store'
 import clsx from 'clsx'
@@ -117,6 +117,17 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+/** Título del aviso sin emoji ni prefijos repetidos ("Reunión: Reunión de equipo" → "Reunión de equipo") */
+function cleanReminder(title: string) {
+  // el tipo viene del emoji con que el servidor arma el aviso (📅 reunión, ⏰ vence, 📣 publicar)
+  const kind0 = title.startsWith('📅') ? 'Reunión' : title.startsWith('⏰') ? 'Vence' : title.startsWith('📣') ? 'Publicar' : ''
+  const t = title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '')
+  const m = t.match(/^(Reunión|Vence|Publicar [^:]+):\s*(.*)$/)
+  const kind = m?.[1] ?? (kind0 || 'Aviso')
+  const icon = kind === 'Reunión' ? Users : kind === 'Vence' ? Clock : Megaphone
+  return { text: m?.[2] || t, kind, icon }
+}
+
 function Bellbox() {
   const [open, setOpen] = useState(false)
   const reminders = useStore((s) => s.reminders)
@@ -131,7 +142,7 @@ function Bellbox() {
       {open && <>
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
         <motion.div initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.18, ease }} style={{ transformOrigin: 'top right' }}
-          className="glass absolute right-0 top-11 z-40 w-[min(92vw,360px)] rounded-2xl border border-line p-2 shadow-2xl">
+          className="absolute right-0 top-11 z-40 w-[min(92vw,360px)] rounded-2xl border border-line bg-surface p-2 shadow-2xl">
           <div className="flex items-center justify-between px-2 py-1.5">
             <span className="text-sm font-semibold">Próximos avisos</span>
             <button className="text-xs text-accent-2 hover:underline" onClick={() => { setOpen(false); nav('/config#avisos') }}>Configurar</button>
@@ -139,11 +150,12 @@ function Bellbox() {
           {next.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted">No hay avisos programados.</p>}
           <div className="max-h-80 overflow-y-auto">
             {next.map((r) => (
-              <button key={r.id} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-surface-2" onClick={() => { setOpen(false); nav(r.url) }}>
-                <div className="truncate text-[13px] font-medium">{r.title}</div>
-                <div className="text-[11px] text-muted">
-                  {new Date(r.fire_at).toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {ruleLabel(r.rule)}
-                </div>
+              <button key={r.id} className="flex w-full items-start gap-2.5 rounded-xl px-2 py-2.5 text-left hover:bg-surface-2" onClick={() => { setOpen(false); nav(r.url) }}>
+                {(() => { const c = cleanReminder(r.title); const I = c.icon; return <><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-surface-3 text-accent-2"><I size={14} /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{c.text}</span>
+                <span className="block text-[11px] text-muted">
+                  {c.kind} · {new Date(r.fire_at).toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {ruleLabel(r.rule)}
+                </span></span></> })()}
               </button>
             ))}
           </div>

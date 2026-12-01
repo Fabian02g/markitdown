@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import clsx from 'clsx'
-import { ChevronLeft, ChevronRight, CheckSquare2, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckSquare2, Star, Users } from 'lucide-react'
 import { WEEKDAYS_SHORT, monthLabel, monthMatrix, shiftMonth, todayKey, fmt, addDaysKey } from '../lib/dates'
 import type { AgendaItem } from '../lib/selectors'
 import { openModal, savePiece, saveTask, toggleTask } from '../lib/store'
@@ -172,7 +172,7 @@ export function WeekCard({ item }: { item: AgendaItem }) {
         ? <CheckCircle checked={item.done} onChange={() => toggleTask(item.task!)} color={color} />
         : <span className="grid h-8 w-8 shrink-0 place-items-center"><span className="grid h-[22px] w-[22px] place-items-center rounded-full" style={{ background: color + '26', color: ink(color) }}><TypeIcon type={item.piece!.type} size={12} /></span></span>}
       <button type="button" onClick={() => openItem(item)} className="min-w-0 flex-1 py-1 text-left">
-        <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.title}</div>
+        <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.task?.is_top && !item.done && <Star size={12} className="mr-1 inline -translate-y-px fill-current text-accent-2" aria-label="Prioridad del día" />}{item.title}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
           {item.time && <span className="tabular-nums">{item.time}</span>}
           {item.space && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
