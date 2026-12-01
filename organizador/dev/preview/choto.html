@@ -1,13 +1,16 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Choto</title></head>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choto</title></head>
 <body style="margin:0"><div id="r"></div>
 <script type="module">
+// Primer plano de Choto para revisar el dibujo y las animaciones. ?theme=light|dark
 import '/src/index.css'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChotoHappy, ChotoSleeping } from '/src/components/Choto.tsx'
+const theme = new URLSearchParams(location.search).get('theme') || 'dark'
+document.documentElement.dataset.theme = theme
 const h = React.createElement
-const panel = (theme) => h('div', { 'data-theme': theme, style: { display: 'flex', gap: 40, alignItems: 'center', padding: 30, background: 'var(--bg)' } },
-  h(ChotoHappy, { size: 200 }), h(ChotoSleeping, { size: 260 }))
-document.documentElement.dataset.theme = 'dark'
-createRoot(document.getElementById('r')).render(h('div', null, panel('dark')))
+const lbl = (t) => h('p', { style: { margin: '6px 0 0', font: '600 15px Inter,system-ui', color: 'var(--muted)' } }, t)
+createRoot(document.getElementById('r')).render(h('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 28, background: 'var(--bg)', padding: 20, boxSizing: 'border-box' } },
+  h('div', { style: { textAlign: 'center' } }, h(ChotoHappy, { size: 290 }), lbl('Contento: mueve la cola, parpadea y saca la lengua')),
+  h('div', { style: { textAlign: 'center' } }, h(ChotoSleeping, { size: 340 }), lbl('Durmiendo: respira, mueve la cola y salen las zetas'))))
 </script></body></html>
