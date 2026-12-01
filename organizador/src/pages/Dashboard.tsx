@@ -3,11 +3,12 @@ import { motion } from 'motion/react'
 import { CountUp, celebrate, rise, stagger } from '../components/motion'
 import { Link, useNavigate } from 'react-router-dom'
 import clsx from 'clsx'
-import { AlertTriangle, CalendarClock, CheckCircle2, Clock, Megaphone, Pencil, Plus, Star, Target } from 'lucide-react'
+import { AlertTriangle, CalendarClock, CheckCircle2, Clock, Megaphone, Plus, Star, Target } from 'lucide-react'
 import { addDaysKey, fmt, fmtMinutes, greeting, localDay, monthMatrix, todayKey, weekDays, WEEKDAYS_SHORT, cap } from '../lib/dates'
 import { byDue, isTaskOverdue, spaceStats, useAgenda, useSpaces, type AgendaItem } from '../lib/selectors'
 import { openModal, saveProfile, useStore } from '../lib/store'
-import { PHRASES, PIECE_TYPE } from '../lib/constants'
+import { PIECE_TYPE } from '../lib/constants'
+import { phraseOfDay } from '../lib/phrases'
 import { TaskRow } from '../components/TaskRow'
 import { WeekCard, itemKey } from '../components/Calendar'
 import { Dot, Empty, Progress } from '../components/ui'
@@ -64,7 +65,6 @@ export default function Dashboard() {
   const spaces = useSpaces()
   const agenda = useAgenda()
   const nav = useNavigate()
-  const [editPhrase, setEditPhrase] = useState(false)
   const [goalEdit, setGoalEdit] = useState(false)
   const T = todayKey()
   const tm = addDaysKey(T, 1)
@@ -104,7 +104,8 @@ export default function Dashboard() {
   const deliveries = pieces.filter((p) => p.delivery_date && p.delivery_date >= T && p.delivery_date <= addDaysKey(T, 7) && !['aprobado', 'programado', 'publicado'].includes(p.status))
 
   const goal = profile?.weekly_goal_target || 10
-  const phrase = profile?.phrase || PHRASES[0]
+  // cambia cada día; si eligió una frase propia en Configuración, se muestra esa
+  const phrase = phraseOfDay(profile?.phrase, new Date(T + 'T12:00:00'))
 
   const wide = useMedia('(min-width: 1280px)')
   const stats: { icon: React.ReactNode; label: string; value: React.ReactNode; tone?: string; to: string }[] = [
@@ -126,15 +127,7 @@ export default function Dashboard() {
             {greeting()}, {profile?.display_name || 'vos'}
           </motion.h1>
           <p className="mt-1 text-[13px] font-medium text-muted">{fmt(T, "EEEE d 'de' MMMM")}</p>
-          {editPhrase ? (
-            <input autoFocus className="input mt-2 max-w-xl" aria-label="Frase motivadora" defaultValue={phrase}
-              onBlur={(e) => { setEditPhrase(false); if (e.target.value.trim() && e.target.value !== phrase) saveProfile({ phrase: e.target.value.trim() }) }}
-              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
-          ) : (
-            <button className="group mt-2 flex items-center gap-2 text-left text-[13px] text-muted hover:text-ink sm:text-[14px]" onClick={() => setEditPhrase(true)} title="Editar frase">
-              “{phrase}” <Pencil size={13} className="opacity-0 transition-opacity group-hover:opacity-100" />
-            </button>
-          )}
+          <p className="mt-2 text-[13px] text-muted sm:text-[14px]">“{phrase}”</p>
         </div>
         <div className="hidden gap-2 sm:flex">
           <button className="btn" onClick={() => openModal({ type: 'piece', preset: { publish_date: T } })}><Megaphone size={15} />Contenido</button>

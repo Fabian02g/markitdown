@@ -9,6 +9,7 @@ import { exportJSON, exportPiecesCSV, exportTasksCSV } from '../lib/export'
 import { importOldPanel } from '../lib/importer'
 import { currentSubscription, disablePush, enablePush, forgetDevice, isIOS, isStandalone, pushSupported, syncPush } from '../lib/push'
 import { saveProfile, saveSpace, toast, useStore } from '../lib/store'
+import { DEFAULT_PHRASE } from '../lib/phrases'
 import { supabase } from '../lib/supabase'
 import { setTheme, useTheme } from '../lib/theme'
 import { useMedia } from '../lib/useMedia'
@@ -72,7 +73,11 @@ export default function Config() {
         <Section title="Perfil y apariencia" defaultOpen>
           <div className="space-y-4">
             <Field label="Tu nombre (para el saludo)"><input className="input" defaultValue={profile.display_name} onBlur={(e) => e.target.value.trim() && saveProfile({ display_name: e.target.value.trim() })} /></Field>
-            <Field label="Frase motivadora"><input className="input" defaultValue={profile.phrase} onBlur={(e) => saveProfile({ phrase: e.target.value })} /></Field>
+            <Field label="Tu propia frase (opcional)">
+              <input className="input" placeholder="Vacío: una frase distinta cada día" defaultValue={profile.phrase === DEFAULT_PHRASE ? '' : profile.phrase}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v !== (profile.phrase === DEFAULT_PHRASE ? '' : profile.phrase)) saveProfile({ phrase: v || DEFAULT_PHRASE }) }} />
+              <p className="mt-1 text-xs text-muted">Si la dejás vacía, el panel muestra cada día una frase nueva (motivación, pausas, ansiedad…).</p>
+            </Field>
             <div><span className="label">Color de acento</span><ColorPicker value={profile.accent} onChange={(c) => saveProfile({ accent: c })} /></div>
             <div className="flex flex-wrap items-center gap-3">
               <span className="label mb-0">Tema</span>
