@@ -53,7 +53,7 @@ export function TaskRow({ task, showSpace = true, compact, swipe }: { task: Task
             {!compact && task.tags.slice(0, 3).map((t) => <span key={t} className="text-faint">#{t}</span>)}
           </div>
         </div>
-        {!compact && task.status !== 'todo' && task.status !== 'done' && <Badge color={TASK_STATUS[task.status].color} className="hidden sm:inline-flex">{TASK_STATUS[task.status].label}</Badge>}
+        {!compact && task.status !== 'todo' && task.status !== 'done' && <span className="hidden shrink-0 sm:block"><Badge color={TASK_STATUS[task.status].color}>{TASK_STATUS[task.status].label}</Badge></span>}
         {showPrio && <Badge color={PRIORITY[task.priority].color} className="shrink-0">{PRIORITY[task.priority].label}</Badge>}
       </button>
     </div>

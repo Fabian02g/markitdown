@@ -196,7 +196,7 @@ export default function Dashboard() {
         : <div className="grid gap-2 md:grid-cols-3">
             {d.top.map((t, i) => (
               <motion.div layout key={t.id} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                className="rounded-xl border border-line bg-surface-2 p-1">
+                className="min-w-0 rounded-xl border border-line bg-surface-2 p-1">
                 <div className="px-3 pt-2 text-[11px] font-semibold text-accent-2">Prioridad {i + 1}</div>
                 <TaskRow task={t} compact />
               </motion.div>

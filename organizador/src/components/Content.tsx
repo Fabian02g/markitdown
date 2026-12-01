@@ -29,14 +29,15 @@ export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; spa
         <div className="min-w-0 flex-1">
           <div className={clsx('truncate text-[14px] font-medium', done && 'text-faint line-through')}>{piece.is_extra && '★ '}{piece.title}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted">
-            <span className={clsx(late && 'font-medium text-danger')}>{relDay(piece.publish_date)}{piece.publish_time ? ' · ' + hm(piece.publish_time) : ''}</span>
+            <span className="sm:hidden"><Badge color={st.color}>{st.label}</Badge></span>
+            <span className={clsx('whitespace-nowrap', late && 'font-medium text-danger')}>{relDay(piece.publish_date)}{piece.publish_time ? ' · ' + hm(piece.publish_time) : ''}</span>
             <span className="inline-flex items-center gap-1"><TypeIcon type={piece.type} size={11} />{PIECE_TYPE[piece.type].label}</span>
-            {showSpace && space && <span className="inline-flex items-center gap-1"><Dot color={space.color} size={6} />{space.name}</span>}
+            {showSpace && space && <span className="inline-flex items-center gap-1 whitespace-nowrap"><Dot color={space.color} size={6} />{space.name}</span>}
             {piece.approval !== 'sin_enviar' && <span style={{ color: ink(APPROVAL[piece.approval].color) }}>{APPROVAL[piece.approval].label}</span>}
             {unresolved > 0 && <span className="inline-flex items-center gap-1 font-medium text-warn"><MessageSquare size={11} />{unresolved}</span>}
           </div>
         </div>
-        <Badge color={st.color} className="hidden sm:inline-flex">{st.label}</Badge>
+        <span className="hidden shrink-0 sm:block"><Badge color={st.color}>{st.label}</Badge></span>
       </button>
     </div>
   )

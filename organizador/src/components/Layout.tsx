@@ -352,7 +352,7 @@ export function Layout() {
             </span>
           </div>
         )}
-        <motion.main key={loc.pathname} className="mx-auto w-full max-w-[1400px] px-4 pb-[calc(var(--nav-h,5rem)+2.75rem)] pt-5 sm:px-6 lg:pb-12"
+        <motion.main key={loc.pathname} className="mx-auto w-full max-w-[1400px] px-4 pb-[calc(var(--nav-h,5rem)+2.75rem)] pt-5 sm:px-6 lg:pb-28"
           initial={navType === 'POP' ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease }}>
           {outlet}
         </motion.main>
