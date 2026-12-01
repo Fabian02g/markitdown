@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { BarChart3, CalendarCheck, CalendarPlus, Clapperboard, Bell, Eye, Hand, Handshake, Receipt, Save, ShieldCheck, Smartphone, Sparkles, Sun, Tag, Zap } from 'lucide-react'
+import { BarChart3, CalendarCheck, Clapperboard, Bell, Eye, Hand, Handshake, Receipt, Save, ShieldCheck, Smartphone, Sparkles, Sun, Tag, Zap } from 'lucide-react'
 import type { UpdateIcon } from '../lib/changelog'
 
-const ICONS: Record<UpdateIcon, typeof Sun> = { calplus: CalendarPlus, clapper: Clapperboard, calendar: CalendarCheck, handshake: Handshake, receipt: Receipt, chart: BarChart3, tag: Tag, save: Save, sun: Sun, bell: Bell, shield: ShieldCheck, eye: Eye, phone: Smartphone, zap: Zap, hand: Hand }
+const ICONS: Record<UpdateIcon, typeof Sun> = { clapper: Clapperboard, calendar: CalendarCheck, handshake: Handshake, receipt: Receipt, chart: BarChart3, tag: Tag, save: Save, sun: Sun, bell: Bell, shield: ShieldCheck, eye: Eye, phone: Smartphone, zap: Zap, hand: Hand }
 import { LATEST_UPDATE, unseenUpdates, type Update } from '../lib/changelog'
 import { saveProfile, useStore } from '../lib/store'
 import { Modal } from './ui'

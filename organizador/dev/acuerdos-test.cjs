@@ -36,7 +36,7 @@ const dayOf = (n) => `${ym}-${pad(n)}`
   await agreement.getByRole('button', { name: /^Solo / }).click()
   await agreement.getByRole('button', { name: 'Guardar acuerdo' }).click()
   await agreement.getByText(/Acuerdo especial de/).waitFor({ timeout: 8000 }).catch(() => {})
-  ok((await agreement.innerText()).includes('5 / 6') && await agreement.getByText(/Acuerdo especial de/).isVisible(), 'acuerdo especial del mes: 5 / 6')
+  ok(await agreement.getByText('5 / 6').first().waitFor({ timeout: 10000 }).then(() => true, () => false) && await agreement.getByText(/Acuerdo especial de/).isVisible(), 'acuerdo especial del mes: 5 / 6')
   await p.getByRole('button', { name: 'Mes siguiente' }).first().click(); await p.waitForTimeout(500)
   ok(!(await agreement.getByText(/Acuerdo especial de/).isVisible()) && (await agreement.innerText()).includes('Videos y reels'), 'el mes siguiente vuelve al acuerdo general')
   await p.getByRole('button', { name: 'Mes anterior' }).first().click(); await p.waitForTimeout(400)

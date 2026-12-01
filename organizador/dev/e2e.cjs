@@ -97,7 +97,7 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
   await page.waitForTimeout(800)
   await page.screenshot({ path: `${OUT}/02-kanban.png` })
   await page.getByRole('button', { name: 'Lista' }).click()
-  ok(await page.locator('[data-task-row]:has-text("Editar reel limpieza dental")').getByText('En proceso').isVisible(), 'kanban: tarea movida a En proceso (badge en lista)')
+  ok(await page.locator('[data-task-row]:has-text("Editar reel limpieza dental")').getByText('En proceso').waitFor({ timeout: 8000 }).then(() => true, () => false), 'kanban: tarea movida a En proceso (badge en lista)')
   // calendario
   await page.getByRole('button', { name: 'Calendario' }).click()
   await page.waitForTimeout(300)
