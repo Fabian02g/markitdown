@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Sparkles, ChevronDown, ArrowDown, ArrowUp, Bell, BellOff, Download, LogOut, Moon, Pencil, Plus, Smartphone, Sun, Upload, Trash2 } from 'lucide-react'
 import clsx from 'clsx'
 import { SpaceEditor } from '../components/SpaceEditor'
+import { CalendarLink } from '../components/CalendarLink'
 import { ReminderRules } from '../components/ReminderRules'
 import { ColorPicker, Dot, Field, PageHead, TagInput } from '../components/ui'
 import { SPACE_KIND } from '../lib/constants'
@@ -143,6 +144,10 @@ export default function Config() {
               <input type="time" className="input h-9 w-28" value={profile.digest_time.slice(0, 5)} disabled={!profile.digest_enabled} onChange={(e) => e.target.value && saveProfile({ digest_time: e.target.value })} aria-label="Hora del resumen" />
             </div>
           </div>
+        </Section>
+
+        <Section id="calendario" title="Calendario del iPhone" desc="Tus tareas, reuniones y publicaciones en un calendario aparte, sin tocar el tuyo.">
+          <CalendarLink />
         </Section>
 
         <Section title="Espacios" desc="Trabajo fijo, clientes, personal y proyectos. Cambiá nombres, colores u orden; archivá los que ya no uses.">
