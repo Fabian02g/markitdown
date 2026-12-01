@@ -6,7 +6,6 @@ import { SpaceEditor } from '../components/SpaceEditor'
 import { TaskExplorer } from '../components/TaskExplorer'
 import { NoteCard } from './Notas'
 import { Dot, Empty, PageHead, Segmented } from '../components/ui'
-import { SPACE_KIND } from '../lib/constants'
 import { todayKey } from '../lib/dates'
 import { spaceStats } from '../lib/selectors'
 import { openModal, useStore } from '../lib/store'
@@ -29,7 +28,7 @@ export default function SpacePage() {
 
   return (
     <>
-      <PageHead kicker={SPACE_KIND[space.kind]} title={<><Dot color={space.color} size={11} />{space.name}
+      <PageHead title={<><Dot color={space.color} size={11} />{space.name}
         <button className="btn btn-ghost btn-icon btn-sm text-muted" onClick={() => setEdit(true)} aria-label="Editar espacio"><Pencil size={15} /></button></>}>
         <div className="mr-2 hidden gap-4 text-xs text-muted sm:flex">
           <span><b className="text-ink">{st.pending}</b> pendientes</span><span><b className="text-ok">{st.done}</b> hechas</span>{st.overdue > 0 && <span><b className="text-danger">{st.overdue}</b> vencidas</span>}

@@ -271,7 +271,6 @@ export function Layout() {
   useEffect(() => {
     if (accent) {
       document.documentElement.style.setProperty('--accent', accent)
-      document.documentElement.style.setProperty('--accent-2', `color-mix(in srgb, ${accent} 70%, white)`)
     }
   }, [accent])
 

@@ -97,7 +97,7 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
   await page.waitForTimeout(800)
   await page.screenshot({ path: `${OUT}/02-kanban.png` })
   await page.getByRole('button', { name: 'Lista' }).click()
-  ok(await page.locator('div[role=button]:has-text("Editar reel limpieza dental")').getByText('En proceso').isVisible(), 'kanban: tarea movida a En proceso (badge en lista)')
+  ok(await page.locator('[data-task-row]:has-text("Editar reel limpieza dental")').getByText('En proceso').isVisible(), 'kanban: tarea movida a En proceso (badge en lista)')
   // calendario
   await page.getByRole('button', { name: 'Calendario' }).click()
   await page.waitForTimeout(300)
@@ -105,7 +105,7 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
 
   // completar desde la lista
   await page.getByRole('button', { name: 'Lista' }).click()
-  await page.locator('div[role=button]:has-text("Informe mensual atrasado") button[aria-label="Marcar como hecha"]').click()
+  await page.locator('[data-task-row]:has-text("Informe mensual atrasado") button[aria-label="Marcar como hecha"]').click()
   await page.waitForTimeout(500)
   ok(!(await page.locator('text=Informe mensual atrasado').isVisible()), 'completar tarea la oculta de "Abiertas"')
 
@@ -206,7 +206,7 @@ const soon = (n) => { const d = new Date(); const last = new Date(d.getFullYear(
   await m.getByText('Tarea creada').last().waitFor()
   // gesto: deslizar a la izquierda pasa la tarea para mañana
   await m.goto(BASE + '/tareas')
-  const row = m.locator('div[role=button]:has-text("Comprar regalo cumple Romi")').first()
+  const row = m.locator('[data-task-row]:has-text("Comprar regalo cumple Romi")').first()
   await row.waitFor()
   const rb = await row.boundingBox()
   const mcdp = await ctx2.newCDPSession(m)

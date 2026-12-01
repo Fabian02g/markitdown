@@ -34,7 +34,7 @@ export default function Semana() {
 
   return (
     <>
-      <PageHead kicker={`${fmt(days[0], "d 'de' MMM")} – ${fmt(days[6], "d 'de' MMM")}`} title="Mi semana">
+      <PageHead sub={`${fmt(days[0], "d 'de' MMM")} – ${fmt(days[6], "d 'de' MMM")}`} title="Mi semana">
         <button className="btn btn-icon" onClick={() => setAnchor(addDaysKey(anchor, -7))} aria-label="Semana anterior"><ChevronLeft size={17} /></button>
         <button className="btn" onClick={() => setAnchor(T)}>Esta semana</button>
         <button className="btn btn-icon" onClick={() => setAnchor(addDaysKey(anchor, 7))} aria-label="Semana siguiente"><ChevronRight size={17} /></button>

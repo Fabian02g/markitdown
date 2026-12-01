@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Sparkles } from 'lucide-react'
+import { BarChart3, CalendarCheck, Clapperboard, Bell, Eye, Hand, Handshake, Receipt, Save, ShieldCheck, Smartphone, Sparkles, Sun, Tag, Zap } from 'lucide-react'
+import type { UpdateIcon } from '../lib/changelog'
+
+const ICONS: Record<UpdateIcon, typeof Sun> = { clapper: Clapperboard, calendar: CalendarCheck, handshake: Handshake, receipt: Receipt, chart: BarChart3, tag: Tag, save: Save, sun: Sun, bell: Bell, shield: ShieldCheck, eye: Eye, phone: Smartphone, zap: Zap, hand: Hand }
 import { LATEST_UPDATE, unseenUpdates, type Update } from '../lib/changelog'
 import { saveProfile, useStore } from '../lib/store'
 import { Modal } from './ui'
@@ -41,7 +44,7 @@ export function WhatsNew() {
                 {u.items.map((it, i) => (
                   <motion.li key={it.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.05, duration: 0.3 }}
                     className="flex gap-3 rounded-xl border border-line bg-surface-2/60 p-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-3 text-lg">{it.emoji}</span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-accent-2" style={{ background: 'color-mix(in srgb, var(--accent) 14%, transparent)' }}>{(() => { const I = ICONS[it.icon]; return <I size={17} /> })()}</span>
                     <div className="min-w-0">
                       <div className="text-[14px] font-semibold">{it.title}</div>
                       <div className="mt-0.5 text-[13px] leading-snug text-muted">{it.text}</div>

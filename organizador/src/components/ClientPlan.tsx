@@ -103,7 +103,7 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
         <section className="card card-pad">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="h2">Lo que acordamos</h2>
-            <button className="text-xs text-accent-2 hover:underline" onClick={() => setEditAg(!editAg)}>{editAg ? 'Cerrar' : 'Editar'}</button>
+            <button className="link-sm text-xs text-accent-2 hover:underline" onClick={() => setEditAg(!editAg)}>{editAg ? 'Cerrar' : 'Editar'}</button>
           </div>
           {special && !editAg && <p className="mb-2 inline-flex rounded-md bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] px-2 py-0.5 text-[11px] font-medium text-accent-2">Acuerdo especial de {monthLabel(month).toLowerCase()}</p>}
           {editAg ? <AgreementEditor key={month + String(special)} space={space} month={month} videos={qVideos} statics={qStatic} notes={notes} special={special} onDone={() => setEditAg(false)} /> : (
@@ -144,7 +144,7 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
             <div className="space-y-1">
               {extraList.map((p) => (
                 <div key={p.id} className="flex items-center gap-2 rounded-lg px-1 py-1 text-[13px] hover:bg-surface-2">
-                  <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--ok)]" checked={p.extra_billed} onChange={(e) => savePiece({ id: p.id, extra_billed: e.target.checked })} aria-label="Cobrado" title="Ya lo cobré" />
+                  <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--ok)]" checked={p.extra_billed} onChange={(e) => savePiece({ id: p.id, extra_billed: e.target.checked })} aria-label="Cobrado" title="Ya lo cobré" />
                   <button className={'min-w-0 flex-1 truncate text-left ' + (p.extra_billed ? 'text-faint line-through' : '')} onClick={() => openModal({ type: 'piece', id: p.id })}>{p.title}</button>
                   {p.extra_amount ? <span className="text-xs tabular-nums text-muted">{money(Number(p.extra_amount))}</span> : null}
                 </div>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
-import { Plus, Search, X, ListTodo } from 'lucide-react'
+import { Hand, Plus, Search, SlidersHorizontal, X, ListTodo } from 'lucide-react'
+import { useMedia } from '../lib/useMedia'
 import { PRIORITY, TASK_STATUS, TASK_STATUS_ORDER } from '../lib/constants'
 import { addDaysKey, fmt, relDay, todayKey, weekDays } from '../lib/dates'
 import { byDue, isTaskOverdue, normalize, toAgenda, useSpaceMap, useSpaces } from '../lib/selectors'
@@ -10,7 +11,7 @@ import type { Priority, Task, TaskStatus } from '../lib/types'
 import { TaskRow } from './TaskRow'
 import { DnD, Draggable, Droppable } from './dnd'
 import { DayList, MonthGrid, MonthNav, WeekGrid } from './Calendar'
-import { Empty, Segmented } from './ui'
+import { Empty, Modal, Segmented } from './ui'
 
 export type DateFilter = 'all' | 'today' | 'overdue' | 'week' | 'none' | 'done'
 type View = 'list' | 'kanban' | 'calendar'
@@ -34,6 +35,8 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
   const [fPrio, setFPrio] = useState<Priority | 'all'>('all')
   const [fCat, setFCat] = useState('all')
   const [fDate, setFDate] = useState<DateFilter>(initialDate === 'done' ? 'all' : initialDate)
+  const phone = useMedia('(max-width: 639px)')
+  const [showFilters, setShowFilters] = useState(false)
   const [fKind, setFKind] = useState<'all' | 'fijo' | 'cliente' | 'personal' | 'proyecto'>(lockKind ?? 'all')
 
   const changeView = (v: View) => { setView(v); writePref('taskView', v) }
@@ -90,7 +93,14 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
         <button className="btn btn-primary ml-auto" onClick={() => newTask()}><Plus size={16} />Tarea</button>
       </div>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      {/* filtros: fila en la compu; en el celular, un botón que abre el panel de filtros */}
+      {phone ? (
+        <div className="mb-4 flex items-center gap-2">
+          <button className="btn" onClick={() => setShowFilters(true)}><SlidersHorizontal size={15} />Filtros{active > 0 ? ` (${active})` : ''}</button>
+          {active > 0 && <button className="btn btn-ghost" onClick={reset}><X size={14} />Limpiar</button>}
+        </div>
+      ) : (
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
         {!spaceId && !lockKind && (
           <select className={sel} value={fKind} onChange={(e) => setFKind(e.target.value as typeof fKind)} aria-label="Tipo de espacio">
             <option value="all">Todos los espacios</option><option value="fijo">Trabajo fijo</option><option value="cliente">Freelance</option><option value="personal">Personal</option><option value="proyecto">Proyectos</option>
@@ -118,8 +128,43 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
           <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option>
         </select>
         {active > 0 && <button className="btn btn-ghost btn-sm shrink-0" onClick={reset}><X size={14} />Limpiar ({active})</button>}
-      </div>
+        </div>
+      )}
+      {phone && showFilters && (
+        <Modal onClose={() => setShowFilters(false)} title="Filtros"
+          footer={<>{active > 0 && <button className="btn btn-ghost mr-auto" onClick={reset}>Limpiar</button>}<button className="btn btn-primary" onClick={() => setShowFilters(false)}>Ver {filtered.length} tarea{filtered.length === 1 ? '' : 's'}</button></>}>
+          <div className="filters-sheet grid gap-3">
+        {!spaceId && !lockKind && (
+          <label className="block"><span className="label">Tipo de espacio</span><select className="input" value={fKind} onChange={(e) => setFKind(e.target.value as typeof fKind)} aria-label="Tipo de espacio">
+            <option value="all">Todos los espacios</option><option value="fijo">Trabajo fijo</option><option value="cliente">Freelance</option><option value="personal">Personal</option><option value="proyecto">Proyectos</option>
+          </select></label>
+        )}
+        {!spaceId && (
+          <label className="block"><span className="label">Cliente o espacio</span><select className="input" value={fSpace} onChange={(e) => setFSpace(e.target.value)} aria-label="Cliente o espacio">
+            <option value="all">Cualquier cliente</option>
+            {spaces.filter((s) => !lockKind || s.kind === lockKind).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select></label>
+        )}
+        <label className="block"><span className="label">Estado</span><select className="input" value={fStatus} onChange={(e) => setFStatus(e.target.value as typeof fStatus)} aria-label="Estado">
+          <option value="open">Abiertas</option><option value="all">Todas</option>
+          {TASK_STATUS_ORDER.map((k) => <option key={k} value={k}>{TASK_STATUS[k].label}</option>)}
+        </select></label>
+        <label className="block"><span className="label">Prioridad</span><select className="input" value={fPrio} onChange={(e) => setFPrio(e.target.value as typeof fPrio)} aria-label="Prioridad">
+          <option value="all">Cualquier prioridad</option>
+          {Object.entries(PRIORITY).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select></label>
+        <label className="block"><span className="label">Categoría</span><select className="input" value={fCat} onChange={(e) => setFCat(e.target.value)} aria-label="Categoría">
+          <option value="all">Cualquier categoría</option>
+          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select></label>
+        <label className="block"><span className="label">Fecha</span><select className="input" value={fDate} onChange={(e) => setFDate(e.target.value as DateFilter)} aria-label="Fecha">
+          <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option>
+        </select></label>
+          </div>
+        </Modal>
+      )}
 
+      {view === 'list' && phone && filtered.some((t) => t.status !== 'done') && <GestureTip />}
       {view === 'list' && (
         <div className="card p-2">
           {filtered.length === 0 && <Empty icon={<ListTodo size={20} />} title="No hay tareas con estos filtros"><button className="btn btn-sm mt-2" onClick={() => newTask()}><Plus size={14} />Crear tarea</button></Empty>}
@@ -202,5 +247,20 @@ function Kanban({ tasks, onAdd, showSpace }: { tasks: Task[]; onAdd: (s: TaskSta
         })}
       </div>
     </DnD>
+  )
+}
+
+/** Pista de gestos: aparece una sola vez en el celular */
+function GestureTip() {
+  const [show, setShow] = useState(() => { try { return matchMedia('(pointer: coarse)').matches && localStorage.getItem('tip-gestos') !== '1' } catch { return false } })
+  if (!show) return null
+  const close = () => { setShow(false); try { localStorage.setItem('tip-gestos', '1') } catch { /* */ } }
+  return (
+    <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3 text-[13px]">
+      <motion.span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-accent-2" style={{ background: 'color-mix(in srgb, var(--accent) 14%, transparent)' }}
+        animate={{ x: [0, 8, 0, -8, 0] }} transition={{ duration: 1.6, repeat: 2, ease: 'easeInOut' }}><Hand size={17} /></motion.span>
+      <p className="min-w-0 flex-1 text-muted">Deslizá una tarea <b className="text-ink">→</b> para completarla o <b className="text-ink">←</b> para pasarla a mañana.</p>
+      <button className="btn btn-ghost h-9 px-3 text-xs" onClick={close}>Entendido</button>
+    </motion.div>
   )
 }

@@ -40,9 +40,10 @@ export function DnD({ children, onDrop, overlay }: {
 }
 
 export function Draggable({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id })
+  // sin atributos de control: el envoltorio no es un botón (adentro ya hay botones); el arrastre es con mouse o dedo
+  const { listeners, setNodeRef, isDragging } = useDraggable({ id })
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} className={clsx('touch-manipulation', isDragging && 'opacity-30', className)}>
+    <div ref={setNodeRef} {...listeners} className={clsx('touch-manipulation', isDragging && 'opacity-30', className)}>
       {children}
     </div>
   )

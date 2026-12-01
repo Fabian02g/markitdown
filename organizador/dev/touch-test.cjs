@@ -49,7 +49,7 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!
   await p.getByPlaceholder('Ej.: Editar reel de la odontóloga').fill('Tarea táctil'); await p.getByPlaceholder('Ej.: Editar reel de la odontóloga').press('Enter')
   await p.getByText('Tarea creada').last().waitFor()
   await p.goto(BASE + '/tareas'); await p.waitForTimeout(700)
-  const row = p.locator('div[role=button]:has-text("Tarea táctil")').first()
+  const row = p.locator('[data-task-row]:has-text("Tarea táctil")').first()
   await tap(row); await p.waitForTimeout(500)
   ok(await p.getByRole('dialog').getByText('Editar tarea').isVisible(), 'tocar una tarea la abre')
   await tap(p.getByRole('dialog').getByRole('button', { name: 'Cerrar' })); await p.waitForTimeout(450)

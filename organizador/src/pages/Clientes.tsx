@@ -24,7 +24,6 @@ function SpacesBoard({ kind }: { kind: SpaceKind }) {
           const pub = month.filter((p) => p.status === 'publicado').length
           return (
             <Link key={s.id} to={`/espacio/${s.id}`} className="card card-pad glow-hover relative overflow-hidden">
-              <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: s.color }} />
               <div className="mb-3 flex items-center gap-2"><Dot color={s.color} /><b className="truncate">{s.name}</b></div>
               <div className="grid grid-cols-3 gap-2 text-center text-[11px] text-muted">
                 <div><div className="text-lg font-semibold text-ink">{st.pending}</div>pendientes</div>
@@ -50,7 +49,7 @@ function SpacesBoard({ kind }: { kind: SpaceKind }) {
 export default function Clientes() {
   return (
     <>
-      <PageHead kicker="Freelance" title="Clientes freelance" />
+      <PageHead title="Clientes freelance" />
       <SpacesBoard kind="cliente" />
       <h2 className="h2 mb-3">Todas las tareas freelance</h2>
       <TaskExplorer lockKind="cliente" />
@@ -61,7 +60,7 @@ export default function Clientes() {
 export function Proyectos() {
   return (
     <>
-      <PageHead kicker="Proyectos personales o profesionales" title="Proyectos" />
+      <PageHead title="Proyectos" />
       <SpacesBoard kind="proyecto" />
       <h2 className="h2 mb-3">Tareas de proyectos</h2>
       <TaskExplorer lockKind="proyecto" />

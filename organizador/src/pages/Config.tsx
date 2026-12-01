@@ -57,7 +57,7 @@ export default function Config() {
 
   return (
     <>
-      <PageHead kicker="Ajustes" title="Configuración" />
+      <PageHead title="Configuración" />
       <div className="grid gap-5 lg:grid-cols-2">
         <Section title="Perfil y apariencia">
           <div className="space-y-4">
@@ -124,7 +124,7 @@ export default function Config() {
               <ReminderRules fixed value={profile.piece_rules} defaults={[]} onChange={(v) => saveProfile({ piece_rules: v ?? [] })} />
             </div>
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3 text-sm">
-              <label className="flex flex-1 items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={profile.digest_enabled} onChange={(e) => saveProfile({ digest_enabled: e.target.checked })} />Resumen diario de lo que sale hoy</label>
+              <label className="flex flex-1 items-center gap-2"><input type="checkbox" className="h-6 w-6 shrink-0 accent-[var(--accent)]" checked={profile.digest_enabled} onChange={(e) => saveProfile({ digest_enabled: e.target.checked })} />Resumen diario de lo que sale hoy</label>
               <input type="time" className="input h-9 w-28" value={profile.digest_time.slice(0, 5)} disabled={!profile.digest_enabled} onChange={(e) => e.target.value && saveProfile({ digest_time: e.target.value })} aria-label="Hora del resumen" />
             </div>
           </div>

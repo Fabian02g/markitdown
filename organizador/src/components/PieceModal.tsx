@@ -134,7 +134,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                   <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
                   <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
                   <button type="button" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
-                    className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
+                    className="absolute right-0.5 top-0.5 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
                 </div>
               ))}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
@@ -223,16 +223,16 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
             <datalist id="pillars">{PILLARS.map((p) => <option key={p} value={p} />)}</datalist>
           </Field>
           <div className="space-y-2 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={d.share_with_client} onChange={(e) => up('share_with_client', e.target.checked)} />Mostrar al cliente</label>
-            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={d.is_extra} onChange={(e) => up('is_extra', e.target.checked)} />Extra (fuera del acuerdo)</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.share_with_client} onChange={(e) => up('share_with_client', e.target.checked)} />Mostrar al cliente</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.is_extra} onChange={(e) => up('is_extra', e.target.checked)} />Extra (fuera del acuerdo)</label>
             {d.is_extra && (
               <div className="ml-6 space-y-2 rounded-xl border border-warn/30 bg-warn/[.07] p-2.5 fade-in">
-                <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--ok)]" checked={d.extra_billed} onChange={(e) => up('extra_billed', e.target.checked)} />Ya lo cobré</label>
+                <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--ok)]" checked={d.extra_billed} onChange={(e) => up('extra_billed', e.target.checked)} />Ya lo cobré</label>
                 <input type="number" min={0} inputMode="numeric" className="input h-9 text-[13px]" placeholder="Monto a cobrar (opcional)"
                   value={d.extra_amount ?? ''} onChange={(e) => up('extra_amount', e.target.value === '' ? null : Math.max(0, Number(e.target.value)))} />
               </div>
             )}
-            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={d.is_paid} onChange={(e) => up('is_paid', e.target.checked)} />Lleva pauta</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={d.is_paid} onChange={(e) => up('is_paid', e.target.checked)} />Lleva pauta</label>
           </div>
           {d.publish_date && d.status !== 'publicado' && (
             <ReminderRules value={d.reminder_rules} defaults={profile?.piece_rules ?? []} onChange={(v) => up('reminder_rules', v)} />

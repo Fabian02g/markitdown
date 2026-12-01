@@ -22,7 +22,7 @@ export default function Agenda() {
   }), [all, f])
   return (
     <>
-      <PageHead kicker="Todo junto: trabajo, clientes y personal" title="Mi agenda">
+      <PageHead title="Mi agenda">
         <button className="btn btn-primary" onClick={() => openModal({ type: 'task', preset: { due_date: day } })}><Plus size={16} />Agendar</button>
       </PageHead>
       <div className="mb-4 overflow-x-auto no-scrollbar">

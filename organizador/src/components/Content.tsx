@@ -7,7 +7,7 @@ import { isPieceLate } from '../lib/selectors'
 import { openModal, savePiece, useStore } from '../lib/store'
 import { coverUrl } from '../lib/supabase'
 import type { Piece, Space } from '../lib/types'
-import { Badge, Dot } from './ui'
+import { Badge, Dot, ink } from './ui'
 import { TypeIcon } from './TypeIcon'
 
 export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; space?: Space; showSpace?: boolean }) {
@@ -16,13 +16,13 @@ export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; spa
   const late = isPieceLate(piece)
   const unresolved = useStore((s) => s.comments.filter((c) => c.piece_id === piece.id && c.author === 'cliente' && !c.resolved && c.kind !== 'aprobado').length)
   return (
-    <div className={clsx('group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-surface-2', late && 'bg-danger/[.06]')}>
-      <button
+    <div className={clsx('group flex items-center gap-2 rounded-xl py-1 pl-1 pr-2.5 transition-colors hover:bg-surface-2', late && 'bg-danger/[.06]')}>
+      <button type="button"
         onClick={() => savePiece({ id: piece.id, status: done ? 'programado' : 'publicado' })}
-        className={clsx('grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 transition-all duration-200 active:scale-75', done ? 'border-transparent bg-ok text-white shadow-[0_0_12px_rgba(52,211,153,.5)]' : 'border-line-strong hover:border-ok')}
-        aria-label={done ? 'Desmarcar publicada' : 'Marcar como publicada'} title={done ? 'Publicada' : 'Marcar como publicada'}
-      >{done && <Check size={13} strokeWidth={3} />}</button>
-      <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => openModal({ type: 'piece', id: piece.id })}>
+        className="group/pub grid h-8 w-8 shrink-0 place-items-center rounded-full"
+        aria-label={done ? 'Desmarcar publicada' : 'Marcar como publicada'} aria-pressed={done} title={done ? 'Publicada' : 'Marcar como publicada'}
+      ><span className={clsx('grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition-all duration-200 group-active/pub:scale-75', done ? 'border-transparent bg-ok text-white shadow-[0_0_12px_rgba(52,211,153,.5)]' : 'border-line-strong group-hover/pub:border-ok')}>{done && <Check size={13} strokeWidth={3} />}</span></button>
+      <button type="button" className="flex min-w-0 flex-1 items-center gap-3 py-1 text-left" onClick={() => openModal({ type: 'piece', id: piece.id })}>
         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-surface-3">
           {piece.images[0] ? <img src={coverUrl(piece.images[0])} alt="" className="h-full w-full object-cover" loading="lazy" /> : <span className="grid h-full w-full place-items-center text-muted"><TypeIcon type={piece.type} size={16} /></span>}
         </div>
@@ -32,7 +32,7 @@ export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; spa
             <span className={clsx(late && 'font-medium text-danger')}>{relDay(piece.publish_date)}{piece.publish_time ? ' · ' + hm(piece.publish_time) : ''}</span>
             <span className="inline-flex items-center gap-1"><TypeIcon type={piece.type} size={11} />{PIECE_TYPE[piece.type].label}</span>
             {showSpace && space && <span className="inline-flex items-center gap-1"><Dot color={space.color} size={6} />{space.name}</span>}
-            {piece.approval !== 'sin_enviar' && <span style={{ color: APPROVAL[piece.approval].color }}>{APPROVAL[piece.approval].label}</span>}
+            {piece.approval !== 'sin_enviar' && <span style={{ color: ink(APPROVAL[piece.approval].color) }}>{APPROVAL[piece.approval].label}</span>}
             {unresolved > 0 && <span className="inline-flex items-center gap-1 font-medium text-warn"><MessageSquare size={11} />{unresolved}</span>}
           </div>
         </div>

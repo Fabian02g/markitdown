@@ -8,7 +8,7 @@ import { openModal, savePiece, saveTask, toggleTask } from '../lib/store'
 import { PIECE_STATUS } from '../lib/constants'
 import { DnD, Draggable, Droppable } from './dnd'
 import { TypeIcon } from './TypeIcon'
-import { CheckCircle, Dot, Modal } from './ui'
+import { CheckCircle, Dot, Modal, ink } from './ui'
 import { Plus } from 'lucide-react'
 
 export const itemKey = (i: AgendaItem) => `${i.kind}:${i.id}`
@@ -27,17 +27,20 @@ export async function moveItemTo(dragId: string, date: string) {
 export function AgendaChip({ item, dense }: { item: AgendaItem; dense?: boolean }) {
   const color = item.space?.color ?? '#8b5cf6'
   const st = item.piece ? PIECE_STATUS[item.piece.status] : null
+  const Icon = item.kind === 'piece' ? null : item.task?.is_meeting ? Users : CheckSquare2
+  // el cliente se identifica con el tinte y el ícono de su color (sin barra lateral)
   return (
     <button
       type="button" onClick={(e) => { e.stopPropagation(); openItem(item) }}
-      className={clsx('group flex w-full items-center gap-1.5 rounded-lg border-l-[3px] px-1.5 text-left transition-colors',
-        dense ? 'py-0.5 text-[11px]' : 'py-1 text-[12px]',
-        item.done ? 'opacity-45 line-through' : '', item.overdue ? 'bg-danger/15' : 'bg-surface-3/70 hover:bg-surface-3')}
-      style={{ borderLeftColor: color }}
-      title={`${item.title}${item.space ? ' · ' + item.space.name : ''}`}
+      className={clsx('group flex w-full items-center gap-1.5 rounded-lg px-1.5 text-left transition-[filter] hover:brightness-110',
+        dense ? 'py-0.5 text-[11px]' : 'py-1 text-[12px]', item.done && 'opacity-45 line-through')}
+      style={{ background: item.overdue ? 'color-mix(in srgb, var(--danger) 16%, transparent)' : `color-mix(in srgb, ${color} 16%, var(--surface-3))` }}
+      title={`${item.title}${item.space ? ' · ' + item.space.name : ''}${item.overdue ? ' · vencida' : ''}`}
     >
-      {item.kind === 'piece' ? <TypeIcon type={item.piece!.type} size={11} className="shrink-0 text-muted" /> : item.task?.is_meeting ? <Users size={11} className="shrink-0 text-muted" /> : <CheckSquare2 size={11} className="shrink-0 text-muted" />}
-      {item.time && <span className="shrink-0 tabular-nums text-muted">{item.time}</span>}
+      <span className="shrink-0" style={{ color: item.overdue ? 'var(--danger)' : ink(color) }}>
+        {item.kind === 'piece' ? <TypeIcon type={item.piece!.type} size={11} /> : Icon && <Icon size={11} />}
+      </span>
+      {item.time && <span className="shrink-0 font-medium tabular-nums">{item.time}</span>}
       <span className="truncate">{item.title}</span>
       {st && !dense && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: st.color }} title={st.label} />}
     </button>
@@ -162,22 +165,21 @@ export function WeekGrid({ days, items, onAdd, hoursPerDay = 8, showLoad = true 
 
 export function WeekCard({ item }: { item: AgendaItem }) {
   const color = item.space?.color ?? '#8b5cf6'
+  // contenedor + (círculo | ícono) + botón que abre: sin controles anidados
   return (
-    <div onClick={() => openItem(item)} role="button" tabIndex={0}
-      className={clsx('cursor-pointer rounded-xl border border-line bg-surface-2 p-2 transition-colors hover:border-line-strong', item.overdue && 'border-danger/40 bg-danger/10', item.done && 'opacity-50')}>
-      <div className="flex items-start gap-2">
-        {item.kind === 'task'
-          ? <CheckCircle checked={item.done} onChange={() => toggleTask(item.task!)} color={color} />
-          : <span className="mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full" style={{ background: color + '26', color }}><TypeIcon type={item.piece!.type} size={12} /></span>}
-        <div className="min-w-0 flex-1">
-          <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.title}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
-            {item.time && <span className="tabular-nums">{item.time}</span>}
-            {item.space && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
-            <span>{item.sub}</span>
-          </div>
+    <div className={clsx('flex items-start gap-1 rounded-xl border border-line bg-surface-2 py-1 pl-0.5 pr-2 transition-colors hover:border-line-strong', item.overdue && 'border-danger/40 bg-danger/10', item.done && 'opacity-50')}>
+      {item.kind === 'task'
+        ? <CheckCircle checked={item.done} onChange={() => toggleTask(item.task!)} color={color} />
+        : <span className="grid h-8 w-8 shrink-0 place-items-center"><span className="grid h-[22px] w-[22px] place-items-center rounded-full" style={{ background: color + '26', color: ink(color) }}><TypeIcon type={item.piece!.type} size={12} /></span></span>}
+      <button type="button" onClick={() => openItem(item)} className="min-w-0 flex-1 py-1 text-left">
+        <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.title}</div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
+          {item.time && <span className="tabular-nums">{item.time}</span>}
+          {item.space && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
+          <span>{item.sub}</span>
+          {item.overdue && <span className="font-medium text-danger">vencida</span>}
         </div>
-      </div>
+      </button>
     </div>
   )
 }

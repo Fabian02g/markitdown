@@ -2,6 +2,7 @@ import { useState } from 'react'
 import clsx from 'clsx'
 import { Clapperboard, ListTodo, StickyNote, ArrowRight, SlidersHorizontal } from 'lucide-react'
 import { addDaysKey, todayKey } from '../lib/dates'
+import { looksLikeContent } from '../lib/contentHint'
 import { useSpaces } from '../lib/selectors'
 import { closeModal, openModal, saveNote, savePiece, saveTask, toast } from '../lib/store'
 import { Dot, Modal } from './ui'
@@ -60,6 +61,12 @@ export function QuickCapture() {
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); create() } }} />
           <button className="btn btn-primary h-12 w-12 shrink-0 px-0" onClick={create} disabled={!text.trim()} aria-label="Crear"><ArrowRight size={18} /></button>
         </div>
+        {kind === 'task' && clients.some((c) => c.id === space) && looksLikeContent(text) && (
+          <button type="button" onClick={() => setKind('piece')} className="fade-in flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-[13px] text-muted"
+            style={{ borderColor: 'color-mix(in srgb, var(--accent) 40%, var(--border))', background: 'color-mix(in srgb, var(--accent) 8%, transparent)' }}>
+            <Clapperboard size={16} className="shrink-0 text-accent-2" /><span><b className="text-ink">¿Es una publicación?</b> Tocá para guardarla en el calendario editorial.</span>
+          </button>
+        )}
         <div className="flex flex-wrap gap-1.5">
           {kind === 'note' && <button type="button" className={clsx('chip', !space && 'chip-on')} onClick={() => setSpace(null)}>General</button>}
           {available.map((s) => (

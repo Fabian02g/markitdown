@@ -34,8 +34,10 @@ const pad = (n) => String(n).padStart(2, '0'); const day = (n) => { const d = ne
   // 2) notas: se guardan solas al cerrar
   await p.goto(BASE + '/notas'); await p.getByRole('button', { name: 'Nota' }).first().click()
   await dlg.getByPlaceholder('Título').fill('Idea guardada sola')
-  await p.keyboard.press('Escape'); await p.waitForTimeout(800)
-  ok(await p.getByText('Idea guardada sola').isVisible(), 'la nota se guarda sola al cerrar')
+  await p.keyboard.press('Escape')
+  ok(await p.getByText('Idea guardada sola').waitFor({ timeout: 8000 }).then(() => true, () => false), 'la nota se guarda sola al cerrar')
+  await p.getByText('Nota guardada').last().waitFor({ timeout: 8000 }).catch(() => {})
+  await p.reload(); ok(await p.getByText('Idea guardada sola').waitFor({ timeout: 8000 }).then(() => true, () => false), 'y sigue ahí al recargar (quedó en el servidor)')
 
   // 3) links: agrega https:// y rechaza basura
   await p.goto(BASE + '/editorial'); await p.getByRole('button', { name: 'Nueva pieza' }).click()
@@ -72,8 +74,8 @@ const pad = (n) => String(n).padStart(2, '0'); const day = (n) => { const d = ne
   await m.evaluate(async (d) => { const s = await import('/src/lib/store.ts'); const st = s.useStore.getState(); const c = st.spaces.find((x) => x.kind === 'cliente'); await s.savePiece({ title: 'Reel del día', space_id: c.id, type: 'reel', publish_date: d }) }, day(1))
   await m.goto(BASE + '/editorial'); await m.waitForTimeout(500)
   await m.getByRole('button', { name: 'Calendario' }).click(); await m.waitForTimeout(400)
-  // .last(): el mismo número puede aparecer antes en los días del mes anterior
-  await m.locator('span.grid', { hasText: new RegExp(`^${Number(day(1).slice(8))}$`) }).last().click(); await m.waitForTimeout(500)
+    // días del mes en curso (los del mes anterior/siguiente se ven atenuados con .text-faint)
+  await m.locator('span.grid:not(.text-faint)', { hasText: new RegExp(`^${Number(day(1).slice(8))}$`) }).first().click(); await m.waitForTimeout(500)
   ok(await m.getByRole('dialog').getByText('Reel del día').isVisible(), 'celular: tocar un día muestra sus publicaciones')
   ok(await m.getByRole('dialog').getByText('Agregar en este día').isVisible(), 'y ofrece agregar en ese día')
   await m.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()

@@ -30,7 +30,7 @@ export default function HoySale() {
   )
   return (
     <>
-      <PageHead kicker={fmt(T, "EEEE d 'de' MMMM")} title={<><Megaphone size={22} className="text-accent-2" />Hoy sale</>}>
+      <PageHead sub={fmt(T, "EEEE d 'de' MMMM")} title={<><Megaphone size={22} className="text-accent-2" />Hoy sale</>}>
         <span className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs">{doneToday} de {g.today.length} publicadas hoy</span>
       </PageHead>
       <p className="mb-4 text-sm text-muted">Tocá el círculo cuando subas cada pieza: queda registrada como publicada y se cancelan sus recordatorios.</p>

@@ -14,7 +14,7 @@ export default function Tareas() {
   }, [sp, ready, setSp])
   return (
     <>
-      <PageHead kicker="Todas tus tareas" title="Tabla de tareas" />
+      <PageHead title="Tabla de tareas" />
       <TaskExplorer key={f} initialDate={f} />
     </>
   )

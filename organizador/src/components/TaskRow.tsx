@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { CalendarClock, ListChecks, Paperclip, Star, Users } from 'lucide-react'
 import { PRIORITY, TASK_STATUS } from '../lib/constants'
 import { hm, relDay } from '../lib/dates'
-import { isTaskOverdue, useSpaceMap } from '../lib/selectors'
+import { isPast, isTaskOverdue, useSpaceMap } from '../lib/selectors'
 import { openModal, saveTask, toast, toggleTask, useStore } from '../lib/store'
 import { SwipeRow } from './motion'
 import { addDaysKey, todayKey } from '../lib/dates'
@@ -24,36 +24,38 @@ export function TaskRow({ task, showSpace = true, compact, swipe }: { task: Task
   }
   const overdue = isTaskOverdue(task)
   const subDone = task.subtasks.filter((s) => s.done).length
+  const meetingPassed = task.is_meeting && task.status !== 'done' && isPast(task)
+  const open = () => openModal({ type: 'task', id: task.id })
+  const showPrio = !done && (task.priority === 'urgent' || task.priority === 'high')
+  // la fila es un contenedor; adentro, el círculo de completar y el botón que abre la tarea van uno al lado del otro (no anidados)
   const row = (
-    <div
-      role="button" tabIndex={0}
-      onClick={() => openModal({ type: 'task', id: task.id })}
-      onKeyDown={(e) => e.key === 'Enter' && openModal({ type: 'task', id: task.id })}
-      className={clsx('group flex cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 transition-colors hover:border-line hover:bg-surface-2',
-        compact ? 'py-2' : 'py-2.5', overdue && 'bg-danger/[.06]')}
-    >
+    <div data-task-row={task.id}
+      className={clsx('group flex items-center gap-2 rounded-xl border border-transparent pl-1.5 pr-3 transition-colors hover:border-line hover:bg-surface-2',
+        overdue && 'bg-danger/[.06]')}>
       <CheckCircle checked={done} onChange={complete} color={sp?.color} />
-      <div className="min-w-0 flex-1">
-        <div className={clsx('flex items-center gap-1.5 truncate text-[14px] font-medium', done && 'text-faint line-through')}>
-          {task.is_top && <Star size={13} className="shrink-0 fill-[var(--accent-2)] text-accent-2" />}
-          {task.is_meeting && <Users size={13} className="shrink-0 text-muted" />}
-          <span className="truncate">{task.title}</span>
+      <button type="button" onClick={open} className={clsx('flex min-w-0 flex-1 items-center gap-3 text-left', compact ? 'py-2' : 'py-2.5')}>
+        <div className="min-w-0 flex-1">
+          <div className={clsx('flex items-center gap-1.5 truncate text-[14px] font-medium', done && 'text-faint line-through')}>
+            {task.is_top && <Star size={13} aria-label="Prioridad del día" className="shrink-0 fill-[var(--accent-2)] text-accent-2" />}
+            {task.is_meeting && <Users size={13} aria-label="Reunión" className="shrink-0 text-muted" />}
+            <span className="truncate">{task.title}</span>
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-muted">
+            {task.due_date && (
+              <span className={clsx('inline-flex items-center gap-1', overdue && 'font-medium text-danger')}>
+                <CalendarClock size={12} />{relDay(task.due_date)}{task.due_time ? ' · ' + hm(task.due_time) : ''}{overdue ? ' · vencida' : meetingPassed ? ' · ya pasó' : ''}
+              </span>
+            )}
+            {showSpace && sp && <span className="inline-flex items-center gap-1.5"><Dot color={sp.color} size={6} />{sp.name}</span>}
+            {task.category && !compact && <span>{task.category}</span>}
+            {task.subtasks.length > 0 && <span className="inline-flex items-center gap-1"><ListChecks size={12} />{subDone}/{task.subtasks.length}</span>}
+            {nAtt > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={12} />{nAtt}</span>}
+            {!compact && task.tags.slice(0, 3).map((t) => <span key={t} className="text-faint">#{t}</span>)}
+          </div>
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-muted">
-          {task.due_date && (
-            <span className={clsx('inline-flex items-center gap-1', overdue && 'font-medium text-danger')}>
-              <CalendarClock size={12} />{relDay(task.due_date)}{task.due_time ? ' · ' + hm(task.due_time) : ''}{overdue ? ' · vencida' : ''}
-            </span>
-          )}
-          {showSpace && sp && <span className="inline-flex items-center gap-1.5"><Dot color={sp.color} size={6} />{sp.name}</span>}
-          {task.category && !compact && <span>{task.category}</span>}
-          {task.subtasks.length > 0 && <span className="inline-flex items-center gap-1"><ListChecks size={12} />{subDone}/{task.subtasks.length}</span>}
-          {nAtt > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={12} />{nAtt}</span>}
-          {!compact && task.tags.slice(0, 3).map((t) => <span key={t} className="text-faint">#{t}</span>)}
-        </div>
-      </div>
-      {!compact && task.status !== 'todo' && task.status !== 'done' && <Badge color={TASK_STATUS[task.status].color} className="hidden sm:inline-flex">{TASK_STATUS[task.status].label}</Badge>}
-      <span title={`Prioridad ${PRIORITY[task.priority].label}`} className="h-6 w-1 shrink-0 rounded-full" style={{ background: PRIORITY[task.priority].color, opacity: done ? .3 : 1 }} />
+        {!compact && task.status !== 'todo' && task.status !== 'done' && <Badge color={TASK_STATUS[task.status].color} className="hidden sm:inline-flex">{TASK_STATUS[task.status].label}</Badge>}
+        {showPrio && <Badge color={PRIORITY[task.priority].color} className="shrink-0">{PRIORITY[task.priority].label}</Badge>}
+      </button>
     </div>
   )
   if (!swipe) return row

@@ -66,8 +66,8 @@ export default function Portal() {
     <div className="min-h-full" style={{ ['--accent' as string]: data.client.color }}>
       <header className="border-b border-line bg-surface/80 backdrop-blur" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="mx-auto max-w-3xl px-4 py-5">
-          <div className="kicker mb-1">Propuesta de contenido{data.owner ? ` · ${data.owner}` : ''}</div>
           <h1 className="text-2xl font-semibold tracking-tight">{data.client.name}</h1>
+          <p className="mt-1 text-[13px] text-muted">Propuesta de contenido{data.owner ? ` de ${data.owner}` : ''}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button className="btn btn-icon btn-sm" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mes anterior"><ChevronLeft size={16} /></button>
             <span className="min-w-[120px] text-center text-sm font-semibold">{monthLabel(month)}</span>

@@ -68,9 +68,9 @@ export function NoteModal({ id, preset }: { id?: string; preset?: Partial<Note> 
           <span className="label">Lista</span>
           {list.map((c) => (
             <div key={c.id} className="flex items-center gap-2 py-1">
-              <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={c.done} onChange={(e) => setIt(c, { done: e.target.checked })} />
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-[var(--accent)]" checked={c.done} onChange={(e) => setIt(c, { done: e.target.checked })} />
               <input className={clsx('flex-1 bg-transparent text-sm outline-none', c.done && 'text-faint line-through')} value={c.text} onChange={(e) => setIt(c, { text: e.target.value })} />
-              <button type="button" className="text-faint hover:text-danger" onClick={() => up('checklist', list.filter((x) => x.id !== c.id))} aria-label="Quitar"><X size={14} /></button>
+              <button type="button" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint hover:bg-surface-3 hover:text-danger" onClick={() => up('checklist', list.filter((x) => x.id !== c.id))} aria-label="Quitar"><X size={14} /></button>
             </div>
           ))}
           <div className="mt-1 flex gap-2">

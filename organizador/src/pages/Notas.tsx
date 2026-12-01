@@ -52,7 +52,7 @@ export default function Notas() {
   }
   return (
     <>
-      <PageHead kicker="Lo que se te ocurre en el día" title="Notas e ideas">
+      <PageHead title="Notas e ideas">
         <button className="btn btn-primary" onClick={() => openModal({ type: 'note' })}><Plus size={16} />Nota</button>
       </PageHead>
       <div className="card mb-4 flex items-center gap-2 p-2 pl-4">
