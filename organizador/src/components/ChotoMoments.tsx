@@ -7,7 +7,7 @@ import { useStore } from '../lib/store'
 import { ChotoHappy } from './Choto'
 import { celebrate, ease, haptic } from './motion'
 
-const LINES = ['Choto está orgulloso de vos 🐾', 'Choto te mueve la cola 🐾', 'Ahora sí, un descanso. Choto aprueba 🐾', 'Lo lograste. Choto te festeja 🐾']
+const LINES = ['Choto está orgulloso de vos.', 'Choto te mueve la cola.', 'Ahora sí, un descanso. Choto aprueba.', 'Lo lograste. Choto te festeja.']
 
 /** Cuando se completa la última tarea del día, aparece Choto contento (junto con los papelitos) */
 export function ChotoCelebration() {
@@ -105,7 +105,7 @@ export function PawTrail() {
           })}
           <motion.div className="absolute inset-x-0 top-[18%] flex justify-center"
             initial={{ opacity: 0, y: 8 }} animate={{ opacity: [0, 1, 1, 0], y: 0 }} transition={{ duration: 4.6, delay: N * 0.14, times: [0, 0.12, 0.8, 1] }}>
-            <span className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink shadow-xl">🐾 Choto pasó por acá</span>
+            <span className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-medium text-ink shadow-xl inline-flex items-center gap-1.5"><PawPrint size={14} className="text-accent-2" fill="currentColor" />Choto pasó por acá</span>
           </motion.div>
         </div>
       ))}

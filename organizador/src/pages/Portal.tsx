@@ -191,7 +191,7 @@ function PieceSheet({ token, piece, onClose, onDone }: { token: string; piece: P
                 <div className="label">Conversación</div>
                 {piece.comments.map((c, i) => (
                   <div key={i} className={clsx('rounded-xl px-3 py-2 text-sm', c.author === 'cliente' ? 'mr-6 bg-surface-2' : 'ml-6 bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]')}>
-                    <div className="mb-0.5 text-[11px] text-muted"><b className="text-ink">{c.author_name || (c.author === 'cliente' ? 'Cliente' : 'Agencia')}</b> · {new Date(c.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' })}{c.kind === 'aprobado' ? ' · ✅ aprobó' : c.kind === 'cambios' ? ' · ✏️ pidió cambios' : ''}</div>
+                    <div className="mb-0.5 text-[11px] text-muted"><b className="text-ink">{c.author_name || (c.author === 'cliente' ? 'Cliente' : 'Agencia')}</b> · {new Date(c.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' })}{c.kind === 'aprobado' ? ' · aprobó' : c.kind === 'cambios' ? ' · pidió cambios' : ''}</div>
                     {c.body && <p className="whitespace-pre-wrap">{c.body}</p>}
                   </div>
                 ))}

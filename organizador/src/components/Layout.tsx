@@ -120,11 +120,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
 /** Título del aviso sin emoji ni prefijos repetidos ("Reunión: Reunión de equipo" → "Reunión de equipo") */
 function cleanReminder(title: string) {
-  // el tipo viene del emoji con que el servidor arma el aviso (📅 reunión, ⏰ vence, 📣 publicar)
-  const kind0 = title.startsWith('📅') ? 'Reunión' : title.startsWith('⏰') ? 'Vence' : title.startsWith('📣') ? 'Publicar' : ''
+  // los avisos viejos pueden traer un emoji adelante: se quita
   const t = title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '')
   const m = t.match(/^(Reunión|Vence|Publicar [^:]+):\s*(.*)$/)
-  const kind = m?.[1] ?? (kind0 || 'Aviso')
+  const kind = m?.[1] ?? (/^reuni[oó]n/i.test(t) ? 'Reunión' : 'Aviso')
   const icon = kind === 'Reunión' ? Users : kind === 'Vence' ? Clock : Megaphone
   return { text: m?.[2] || t, kind, icon }
 }
