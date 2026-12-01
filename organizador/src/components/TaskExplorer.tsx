@@ -259,8 +259,8 @@ function GestureTip() {
     <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mb-3 flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3 text-[13px]">
       <motion.span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-accent-2" style={{ background: 'color-mix(in srgb, var(--accent) 14%, transparent)' }}
         animate={{ x: [0, 8, 0, -8, 0] }} transition={{ duration: 1.6, repeat: 2, ease: 'easeInOut' }}><Hand size={17} /></motion.span>
-      <p className="min-w-0 flex-1 text-muted">Deslizá una tarea <b className="text-ink">→</b> para completarla o <b className="text-ink">←</b> para pasarla a mañana.</p>
-      <button className="btn btn-ghost h-9 px-3 text-xs" onClick={close}>Entendido</button>
+      <p className="min-w-0 flex-1 text-muted"><b className="text-ink">Atajo:</b> deslizá <b className="text-ink">→</b> para completar (como el círculo) o <b className="text-ink">←</b> para pasar a mañana.</p>
+      <button className="btn btn-ghost h-9 shrink-0 px-2.5 text-xs" onClick={close}>Entendido</button>
     </motion.div>
   )
 }
