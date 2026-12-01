@@ -3,24 +3,20 @@
 const { chromium, devices } = require('playwright'); const path = require('path'); const fs = require('fs')
 const BASE = process.env.BASE || 'http://localhost:5174'; const OUT = process.env.OUT; fs.mkdirSync(OUT, { recursive: true })
 const PHONE = { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3 }
-// cuadros a resolución real del iPhone (1170×2532): capturas en ráfaga (~30 por segundo) con su marca de tiempo.
-// (la captura continua de Chrome ignora la densidad de pantalla y daría 390×844)
+// cuadros a resolución real del iPhone (1170×2532) con su marca de tiempo.
+// Correr con pantalla virtual: xvfb-run -a -s "-screen 0 1400x2700x24" node dev/video-novedades.cjs
+// (sin ventana, Chrome captura a 390×844 aunque se emule la densidad del iPhone)
 async function startRec(ctx, page, name) {
   const dir = path.join(OUT, name); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir)
-  const cdp = await ctx.newCDPSession(page); const frames = []; let stopped = false
-  const loop = (async () => {
-    while (!stopped) {
-      const t = Date.now()
-      try {
-        const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 90, optimizeForSpeed: true })
-        const file = path.join(dir, String(frames.length).padStart(6, '0') + '.jpg')
-        fs.writeFileSync(file, Buffer.from(r.data, 'base64')); frames.push({ file, t: t / 1000 })
-      } catch { /* página navegando */ }
-      const left = 33 - (Date.now() - t); if (left > 0) await new Promise((r) => setTimeout(r, left))
-    }
-  })()
+  const cdp = await ctx.newCDPSession(page); const frames = []
+  cdp.on('Page.screencastFrame', (f) => {
+    const file = path.join(dir, String(frames.length).padStart(6, '0') + '.jpg')
+    fs.writeFileSync(file, Buffer.from(f.data, 'base64')); frames.push({ file, t: f.metadata.timestamp })
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {})
+  })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1170, maxHeight: 2532 })
   return async () => {
-    stopped = true; await loop
+    await cdp.send('Page.stopScreencast').catch(() => {})
     const lines = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1]?.t ?? f.t + 0.8) - f.t)).toFixed(4)}`)
     lines.push(`file '${frames[frames.length - 1].file}'`)
     fs.writeFileSync(path.join(OUT, name + '.txt'), lines.join('\n')); return frames.length
@@ -49,9 +45,9 @@ const overlay = () => {
 }
 
 ;(async () => {
-  const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {})
+  const b = await chromium.launch({ headless: false, args: ['--force-device-scale-factor=3'], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}) })
   const wait = (p, ms) => p.waitForTimeout(ms)
-  const cap = async (p, t, ms = 0) => { await p.evaluate((t) => window.__cap(t), t); if (ms) await wait(p, ms) }
+  const cap = async (p, t, ms = 0, where = 'top') => { if (t) console.log('  escena:', t.slice(0, 50)); await p.evaluate(([t, w]) => { window.__cap(t); const c = document.getElementById('__cap'); if (c) { c.style.top = w === 'bottom' ? 'auto' : ''; c.style.bottom = w === 'bottom' ? 'calc(var(--nav-h, 0px) + 40px)' : '' } }, [t, where]); if (ms) await wait(p, ms) }
 
   // ---------- preparar sesiones (sin grabar) ----------
   const prep = async (email, signup) => {
@@ -62,7 +58,7 @@ const overlay = () => {
     await p.getByPlaceholder('Correo').fill(email); await p.getByPlaceholder('Contraseña').fill('secreto123')
     await p.getByRole('button', { name: signup ? 'Crear cuenta' : 'Ingresar' }).click(); await p.getByText(/, Aracely/).waitFor(); await wait(p, 1200)
     for (const n of ['Ocultar', 'Ahora no']) { const x = p.getByRole('button', { name: n }); while (await x.first().isVisible().catch(() => false)) { await x.first().click(); await wait(p, 300) } }
-    const st = await ctx.storageState(); await ctx.close(); return st
+    const st = await ctx.storageState(); await ctx.close().catch(() => {}); return st
   }
   const stA = await prep(`videoa${Date.now()}@test.dev`, true)
   const stB = await prep(process.env.EMAIL_B, false)
@@ -71,14 +67,18 @@ const overlay = () => {
   {
     const ctx = await b.newContext({ ...PHONE, storageState: stA }); const p = await ctx.newPage()
     await p.addInitScript(overlay)
-    const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(9, 0, 0, 0); return d }
-    await p.clock.install({ time: day(0) }); await p.clock.resume()
+    await p.addInitScript(() => {
+      const off = Number(sessionStorage.getItem('__off') || 0); if (!off) return
+      const R = Date
+      class D extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + off) } static now() { return R.now() + off } }
+      window.Date = D
+    })
     await p.goto(BASE + '/'); await p.getByText(/, Aracely/).waitFor(); await wait(p, 1500)
     const stop = await startRec(ctx, p, 'parte1'); await wait(p, 700)
     await cap(p, '✨ Frase del día: el panel te recibe con una frase distinta cada día', 3800)
     for (const [n, t] of [[1, 'Al día siguiente… otra frase'], [2, 'Y al otro… otra más (son 90, no se repiten en 3 meses)']]) {
       await cap(p, ''); await wait(p, 300)
-      await p.clock.setSystemTime(day(n)); await p.reload(); await p.getByText(/, Aracely/).waitFor(); await wait(p, 900)
+      await p.evaluate((ms) => sessionStorage.setItem('__off', String(ms)), n * 86_400_000); await p.reload(); await p.getByText(/, Aracely/).waitFor(); await wait(p, 900)
       await cap(p, t, 3600)
     }
     await cap(p, '🐾 Día libre: cuando no hay nada para hoy, Choto duerme la siesta', 600)
@@ -90,7 +90,7 @@ const overlay = () => {
     await p.locator('aside.absolute').getByRole('link', { name: 'Configuración' }).tap(); await wait(p, 1300)
     await p.getByText('Tu propia frase (opcional)').evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' })); await wait(p, 3800)
     await cap(p, ''); await wait(p, 500)
-    console.log('parte1', await stop(), 'cuadros'); await ctx.close()
+    console.log('parte1', await stop(), 'cuadros'); await ctx.close().catch(() => {})
   }
 
   // ---------- Parte 2: festejo, huellitas y mejoras del celular (cuenta con un mes cargado) ----------
@@ -147,17 +147,22 @@ const overlay = () => {
     await p.goBack(); await wait(p, 2000)
 
     // Campana
-    await cap(p, '🔔 Campana de avisos: clara, con íconos y sin textos repetidos', 500)
+    await cap(p, '🔔 Campana de avisos: clara, con íconos y sin textos repetidos', 500, 'bottom')
     await p.getByRole('button', { name: 'Próximos recordatorios' }).tap(); await wait(p, 3600)
-    await p.mouse.click(30, 700); await wait(p, 400)
+    // tocar afuera cierra el panel (clic en el fondo transparente que lo rodea)
+    await p.evaluate(() => { const bg = [...document.querySelectorAll('div.fixed.inset-0')].find((e) => e.className.includes('z-30') && !e.children.length); bg?.click() }); await wait(p, 700)
+    if (await p.getByText('Próximos avisos').isVisible().catch(() => false)) throw new Error('la campana no se cerró')
+    await cap(p, ''); await wait(p, 300)
 
     // Captura rápida sin zoom
-    await cap(p, '⌨️ Escribir ya no agranda la pantalla', 400)
-    await p.getByRole('button', { name: 'Captura rápida' }).tap(); await wait(p, 900)
+    await cap(p, '⌨️ Escribir ya no agranda la pantalla', 400, 'top')
+    await p.getByRole('button', { name: 'Captura rápida' }).tap({ timeout: 8000 }).catch(async (e) => {
+      await p.screenshot({ path: path.join(OUT, 'debug-captura.png') }); console.log('  debug:', e.message.split('\n').slice(0, 6).join(' | ')); throw e })
+    await wait(p, 900)
     await p.getByRole('dialog').getByRole('textbox').first().tap(); await p.keyboard.type('Grabar reel de envíos', { delay: 70 }); await wait(p, 1800)
     await p.keyboard.press('Escape'); await wait(p, 600)
     await cap(p, '¡Listo! 🐾', 1800)
-    console.log('parte2', await stop(), 'cuadros'); await ctx.close()
+    console.log('parte2', await stop(), 'cuadros'); await ctx.close().catch(() => {})
   }
   await b.close(); console.log('ok')
 })().catch((e) => { console.error('ERROR', e.message.split('\n')[0]); process.exit(1) })
