@@ -97,6 +97,8 @@ export default function Dashboard() {
   }, [d.top.length, d.doneToday.length, stillPending])
 
   const today = agenda.filter((i) => i.date === T)
+  const timed = today.filter((i) => i.time)
+  const untimed = today.filter((i) => !i.time)
   const upcoming = agenda.filter((i) => !i.done && i.date > T && i.date <= addDaysKey(T, 14))
   const groups: [string, AgendaItem[]][] = [
     ['Mañana', upcoming.filter((i) => i.date === tm)],
@@ -170,13 +172,16 @@ export default function Dashboard() {
         : <div className="space-y-1.5">
             {overdueOld.length > 0 && <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-danger">Atrasadas</p>}
             {overdueOld.slice(0, 5).map((t) => <TaskRow key={t.id} task={t} />)}
-            {overdueOld.length > 0 && today.length > 0 && <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Agenda</p>}
-            {today.map((i) => (
+            {overdueOld.length > 0 && timed.length > 0 && <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Agenda</p>}
+            {timed.map((i) => (
               <div key={itemKey(i)} className="flex gap-2 sm:gap-3">
-                <div className="w-10 shrink-0 pt-3 text-right text-xs tabular-nums text-muted sm:w-11">{i.time || '—'}</div>
+                <div className="w-10 shrink-0 pt-3 text-right text-xs tabular-nums text-muted sm:w-11">{i.time}</div>
                 <div className="min-w-0 flex-1"><WeekCard item={i} /></div>
               </div>
             ))}
+            {/* sin hora: a todo el ancho, sin la columna de la hora vacía */}
+            {untimed.length > 0 && (overdueOld.length > 0 || timed.length > 0) && <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Sin horario</p>}
+            {untimed.map((i) => <WeekCard key={itemKey(i)} item={i} />)}
           </div>}
     </section>
   )
