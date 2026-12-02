@@ -58,11 +58,11 @@ export function NoteModal({ id, preset }: { id?: string; preset?: Partial<Note> 
     >
       <div className="space-y-4">
         <div className="flex items-start gap-2">
-          <input autoFocus={!existing} className="flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-faint" placeholder="Título"
+          <input spellCheck lang="es" autoCapitalize="sentences" autoFocus={!existing} className="flex-1 bg-transparent text-lg font-semibold outline-none placeholder:text-faint" placeholder="Título"
             value={d.title ?? ''} onChange={(e) => up('title', e.target.value)} />
           <button type="button" className={clsx('btn btn-icon btn-ghost', d.pinned && 'text-accent-2')} onClick={() => up('pinned', !d.pinned)} aria-label="Fijar nota"><Pin size={16} className={d.pinned ? 'fill-current' : ''} /></button>
         </div>
-        <textarea rows={6} className="input" placeholder="Escribí tu idea, referencia o lo que se te ocurra…" value={d.body ?? ''} onChange={(e) => up('body', e.target.value)} />
+        <textarea spellCheck lang="es" autoCapitalize="sentences" rows={6} className="input" placeholder="Escribí tu idea, referencia o lo que se te ocurra…" value={d.body ?? ''} onChange={(e) => up('body', e.target.value)} />
 
         <div>
           <span className="label">Lista</span>
@@ -74,7 +74,7 @@ export function NoteModal({ id, preset }: { id?: string; preset?: Partial<Note> 
             </div>
           ))}
           <div className="mt-1 flex gap-2">
-            <input className="input h-9" placeholder="Agregar ítem…" value={item} onChange={(e) => setItem(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addItem() } }} />
+            <input spellCheck lang="es" autoCapitalize="sentences" className="input h-9" placeholder="Agregar ítem…" value={item} onChange={(e) => setItem(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addItem() } }} />
             <button type="button" className="btn btn-icon" onClick={addItem} aria-label="Agregar"><Plus size={16} /></button>
           </div>
         </div>

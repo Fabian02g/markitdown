@@ -1,7 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import clsx from 'clsx'
-import { ChevronLeft, ChevronRight, CheckSquare2, Star, Users } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckSquare2, Sparkles, Star, Users } from 'lucide-react'
+import type { SpecialDate } from '../lib/specialDates'
 import { WEEKDAYS_SHORT, monthLabel, monthMatrix, shiftMonth, todayKey, fmt, addDaysKey } from '../lib/dates'
 import type { AgendaItem } from '../lib/selectors'
 import { openModal, savePiece, saveTask, toggleTask } from '../lib/store'
@@ -59,11 +60,11 @@ export function MonthNav({ month, onChange, children }: { month: string; onChang
   )
 }
 
-export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = true }: { month: string; items: AgendaItem[]; onDayClick?: (k: string) => void; maxPerDay?: number; daySheet?: boolean }) {
+export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = true, marks }: { month: string; items: AgendaItem[]; onDayClick?: (k: string) => void; maxPerDay?: number; daySheet?: boolean; marks?: Map<string, SpecialDate[]> }) {
   const [sheet, setSheet] = useState<string | null>(null)
   // en el celular los días muestran puntitos: tocar un día con cosas abre su lista
   const tapDay = (k: string, n: number) => {
-    if (daySheet && n > 0 && window.matchMedia('(max-width: 639px)').matches) setSheet(k)
+    if (daySheet && (n > 0 || marks?.has(k)) && window.matchMedia('(max-width: 639px)').matches) setSheet(k)
     else onDayClick?.(k)
   }
   const days = monthMatrix(month)
@@ -96,6 +97,14 @@ export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = 
                   </span>
                   {onDayClick && <span className="hidden text-[16px] leading-none text-faint group-hover:inline">+</span>}
                 </div>
+                {/* fecha especial: barrita en el celular, nombre en la compu */}
+                {marks?.get(k) && !out && <>
+                  <span className="mb-0.5 block h-[3px] w-4 rounded-full sm:hidden" style={{ background: marks.get(k)![0].color ?? 'var(--accent-2)' }} />
+                  <span className="mb-0.5 hidden truncate rounded px-1 text-[10.5px] font-medium sm:block" title={marks.get(k)!.map((d) => d.label).join(' · ')}
+                    style={{ color: ink(marks.get(k)![0].color ?? 'var(--accent)'), background: `color-mix(in srgb, ${marks.get(k)![0].color ?? 'var(--accent)'} 12%, transparent)` }}>
+                    {marks.get(k)!.map((d) => d.label).join(' · ')}
+                  </span>
+                </>}
                 {/* Celular: puntos; escritorio: chips */}
                 <div className="flex flex-wrap gap-0.5 sm:hidden">
                   {list.slice(0, 6).map((i) => <span key={itemKey(i)} className="h-1.5 w-1.5 rounded-full" style={{ background: i.space?.color ?? 'var(--accent)', opacity: i.done ? .35 : 1 }} />)}
@@ -113,6 +122,7 @@ export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = 
       </div>
       {sheet && (
         <Modal onClose={() => setSheet(null)} title={fmt(sheet, "EEEE d 'de' MMMM")}>
+          {marks?.get(sheet) && <p className="mb-2 flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-accent-2"><Sparkles size={14} />{marks.get(sheet)!.map((d) => d.label).join(' · ')}</p>}
           <div className="space-y-1.5">
             {(byDay.get(sheet) ?? []).map((i) => <div key={itemKey(i)} onClick={() => setSheet(null)}><WeekCard item={i} /></div>)}
           </div>

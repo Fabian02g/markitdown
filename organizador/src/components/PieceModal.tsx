@@ -87,7 +87,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
     d.notes.trim() && 'Observaciones', d.is_extra && 'Extra', d.is_paid && 'Pauta'].filter(Boolean) as string[]
 
   const titleEl = (<>
-          <input autoFocus={!existing} className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-faint" placeholder="Título o tema"
+          <input spellCheck lang="es" autoCapitalize="sentences" autoFocus={!existing} className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-faint" placeholder="Título o tema"
             value={d.title} onChange={(e) => up('title', e.target.value)} />
   </>)
   const clientChips = (<>
@@ -114,12 +114,12 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   </>)
   const conceptField = (<>
           <Field label="Idea / concepto (lo ve el cliente)">
-            <textarea rows={2} className="input" value={d.concept} onChange={(e) => up('concept', e.target.value)} placeholder="De qué trata, qué se va a mostrar…" />
+            <textarea spellCheck lang="es" autoCapitalize="sentences" rows={2} className="input" value={d.concept} onChange={(e) => up('concept', e.target.value)} placeholder="De qué trata, qué se va a mostrar…" />
           </Field>
   </>)
   const copyField = (<>
           <Field label="Copy / caption">
-            <textarea rows={4} className="input" value={d.copy} onChange={(e) => up('copy', e.target.value)} />
+            <textarea spellCheck lang="es" autoCapitalize="sentences" rows={4} className="input" value={d.copy} onChange={(e) => up('copy', e.target.value)} />
           </Field>
   </>)
   const imagesField = (<>
@@ -151,7 +151,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
           {vid && <iframe src={`https://drive.google.com/file/d/${vid}/preview`} className="aspect-video w-full rounded-xl border border-line" allow="autoplay" title="Video" />}
   </>)
   const notesField = (<>
-          <Field label="Observaciones (solo vos)"><textarea rows={2} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
+          <Field label="Observaciones (solo vos)"><textarea spellCheck lang="es" autoCapitalize="sentences" rows={2} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
   </>)
   const commentsBlock = (<>
           {existing && (
@@ -177,7 +177,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 ))}
               </div>
               <div className="mt-2 flex gap-2">
-                <input className="input h-9" placeholder="Responder al cliente…" value={reply} onChange={(e) => setReply(e.target.value)}
+                <input spellCheck lang="es" autoCapitalize="sentences" className="input h-9" placeholder="Responder al cliente…" value={reply} onChange={(e) => setReply(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && reply.trim()) { e.preventDefault(); addComment(existing, reply.trim()); setReply('') } }} />
                 <button type="button" className="btn btn-icon" disabled={!reply.trim()} onClick={() => { addComment(existing, reply.trim()); setReply('') }} aria-label="Enviar"><Send size={15} /></button>
               </div>

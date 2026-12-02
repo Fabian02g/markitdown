@@ -80,7 +80,7 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
       </>}
     >
       <form onSubmit={submit} className="space-y-4">
-        <input
+        <input spellCheck lang="es" autoCapitalize="sentences"
           autoFocus={!existing} className="w-full bg-transparent text-lg font-semibold outline-none placeholder:text-faint"
           placeholder="¿Qué tenés que hacer?" value={d.title} onChange={(e) => up('title', e.target.value)}
         />
@@ -155,7 +155,7 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
         {more && (
           <div className="space-y-4 fade-in">
             <Field label="Descripción">
-              <textarea rows={3} className="input" value={d.description} onChange={(e) => up('description', e.target.value)} />
+              <textarea spellCheck lang="es" autoCapitalize="sentences" rows={3} className="input" value={d.description} onChange={(e) => up('description', e.target.value)} />
             </Field>
 
             <div>
@@ -177,7 +177,7 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
             </div>
 
             <Field label="Etiquetas"><TagInput value={d.tags} onChange={(v) => up('tags', v)} placeholder="Escribí y Enter" /></Field>
-            <Field label="Notas"><textarea rows={3} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
+            <Field label="Notas"><textarea spellCheck lang="es" autoCapitalize="sentences" rows={3} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
 
             <div>
               <span className="label">Archivos</span>

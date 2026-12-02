@@ -56,7 +56,7 @@ export function QuickCapture() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <input autoFocus className="input h-12 text-base" value={text} onChange={(e) => setText(e.target.value)}
+          <input spellCheck lang="es" autoCapitalize="sentences" autoFocus className="input h-12 text-base" value={text} onChange={(e) => setText(e.target.value)}
             placeholder={kind === 'task' ? 'Ej.: Editar reel de la odontóloga' : kind === 'note' ? 'Anotá la idea…' : 'Ej.: Carrusel mitos de la ansiedad'}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); create() } }} />
           <button className="btn btn-primary h-12 w-12 shrink-0 px-0" onClick={create} disabled={!text.trim()} aria-label="Crear"><ArrowRight size={18} /></button>

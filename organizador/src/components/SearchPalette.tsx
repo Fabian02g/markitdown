@@ -43,7 +43,7 @@ export function SearchPalette() {
         {!results && <p className="px-3 py-6 text-center text-sm text-muted">Escribí para buscar en todo.</p>}
         {results && total === 0 && <p className="px-3 py-6 text-center text-sm text-muted">Sin resultados para “{q}”.</p>}
         {results && results.spaces.map((s) => (
-          <Item key={s.id} onClick={() => { closeModal(); nav(s.kind === 'cliente' ? `/editorial/${s.id}` : `/espacio/${s.id}`) }}>
+          <Item key={s.id} onClick={() => { closeModal(); nav(`/espacio/${s.id}`) }}>
             <FolderOpen size={15} className="text-muted" /><Dot color={s.color} /><span className="flex-1">{s.name}</span>
           </Item>
         ))}

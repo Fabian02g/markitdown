@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Copy, ExternalLink, MessageSquare, Plus, Receipt, RefreshCw, Share2 } from 'lucide-react'
+import { Copy, CopyPlus, ExternalLink, MessageSquare, Plus, Receipt, RefreshCw, Share2 } from 'lucide-react'
 import { MonthGrid, MonthNav } from './Calendar'
 import { IGGrid, PieceRow, StoriesRow } from './Content'
-import { ConfirmButton, Empty, Progress, Segmented } from './ui'
+import { ConfirmButton, Empty, Modal, Progress, Segmented } from './ui'
+import { BrandCard } from './BrandCard'
+import { UpcomingDates } from './UpcomingDates'
+import { marksForMonth } from '../lib/specialDates'
+import { planFromPrevious } from '../lib/copyMonth'
 import { PIECE_TYPE, PLAN_STAGES } from '../lib/constants'
-import { localDay, monthLabel, todayKey } from '../lib/dates'
+import { fmt, localDay, monthLabel, shiftMonth, todayKey } from '../lib/dates'
 import { byPublish, toAgenda, useSpaceMap } from '../lib/selectors'
 import { openModal, rotatePortal, savePiece, savePlan, saveSpace, toast, useStore } from '../lib/store'
 import type { Piece, PieceType, Space } from '../lib/types'
@@ -19,6 +23,10 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
   const map = useSpaceMap()
   const [view, setView] = useState<'cal' | 'list' | 'grid'>(() => (matchMedia('(max-width: 640px)').matches ? 'list' : 'cal'))
   const [editAg, setEditAg] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
+  const marks = useMemo(() => marksForMonth(month, [space]), [month, space])
+  const prevMonth = shiftMonth(month, -1)
+  const prevPs = useMemo(() => pieces.filter((p) => p.space_id === space.id && p.publish_date?.slice(0, 7) === prevMonth && !p.is_extra), [pieces, space.id, prevMonth])
 
   const monthPs = useMemo(() => pieces.filter((p) => p.space_id === space.id && p.publish_date?.slice(0, 7) === month).sort(byPublish), [pieces, space.id, month])
   const undated = pieces.filter((p) => p.space_id === space.id && !p.publish_date && !p.is_extra)
@@ -69,15 +77,19 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
   )
 
   return (
+    <>
+    <UpcomingDates clients={[space]} spaceId={space.id} />
     <div className="grid gap-5 xl:grid-cols-[1fr_330px]">
       <section className="card card-pad min-w-0">
         <MonthNav month={month} onChange={setMonth}>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Segmented value={view} onChange={setView} options={[['cal', 'Calendario'], ['list', 'Lista'], ['grid', 'Grilla']]} />
+            {prevPs.length > 0 && <button className="btn btn-sm" onClick={() => setCopyOpen(true)}><CopyPlus size={14} />Copiar mes anterior</button>}
             <button className="btn btn-primary btn-sm" onClick={() => openModal({ type: 'piece', preset: { space_id: space.id } })}><Plus size={14} />Pieza</button>
           </div>
         </MonthNav>
-        {view === 'cal' && <MonthGrid month={month} items={agenda} maxPerDay={5} onDayClick={(k) => openModal({ type: 'piece', preset: { space_id: space.id, publish_date: k } })} />}
+        {copyOpen && <CopyMonth space={space} month={month} prev={prevPs} existing={monthPs.filter((p) => !p.is_extra).length} onClose={() => setCopyOpen(false)} />}
+        {view === 'cal' && <MonthGrid month={month} items={agenda} maxPerDay={5} marks={marks} onDayClick={(k) => openModal({ type: 'piece', preset: { space_id: space.id, publish_date: k } })} />}
         {view === 'list' && (monthPs.length ? <div className="space-y-0.5">{monthPs.map((p) => <PieceRow key={p.id} piece={p} showSpace={false} />)}</div>
           : <Empty title={`Sin piezas en ${monthLabel(month)}`}><button className="btn btn-sm mt-2" onClick={() => openModal({ type: 'piece', preset: { space_id: space.id } })}><Plus size={14} />Agregar la primera</button></Empty>)}
         {view === 'grid' && <>
@@ -95,7 +107,7 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
               {PLAN_STAGES.map((st, i) => <option key={st} value={i}>Etapa: {st}</option>)}
             </select>
           </div>
-          <textarea key={month} rows={4} className="input" defaultValue={plan?.brief ?? ''} placeholder={`Qué comunica ${space.name} este mes y qué pidió el cliente…`}
+          <textarea spellCheck lang="es" autoCapitalize="sentences" key={month} rows={4} className="input" defaultValue={plan?.brief ?? ''} placeholder={`Qué comunica ${space.name} este mes y qué pidió el cliente…`}
             onBlur={(e) => e.target.value !== (plan?.brief ?? '') && savePlan(space.id, month, { brief: e.target.value })} />
           <div className="mt-2 flex gap-1">{PLAN_STAGES.map((st, i) => <span key={st} title={st} className="h-1 flex-1 rounded-full" style={{ background: i <= (plan?.stage ?? 0) ? space.color : 'var(--surface-3)' }} />)}</div>
         </section>
@@ -121,6 +133,8 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
             </div>
           )}
         </section>
+
+        <BrandCard space={space} />
 
         <section className="card card-pad">
           <h2 className="h2 mb-2">Piezas del mes</h2>
@@ -188,6 +202,35 @@ export function ClientPlan({ space, month, setMonth }: { space: Space; month: st
         </section>
       </aside>
     </div>
+    </>
+  )
+}
+
+/** Copiar la estructura del mes anterior: mismas piezas (tipo, día de la semana y hora), como ideas para completar */
+function CopyMonth({ space, month, prev, existing, onClose }: { space: Space; month: string; prev: Piece[]; existing: number; onClose: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const { plan, moved, skipped } = planFromPrevious(prev, month, todayKey())
+  const byType = (Object.keys(PIECE_TYPE) as PieceType[]).map((t) => [t, plan.filter((p) => p.type === t).length] as const).filter(([, n]) => n > 0)
+  const days = [...new Set(plan.map((p) => p.publish_date!))].sort()
+  const go = async () => {
+    setBusy(true)
+    let n = 0
+    for (const p of plan) if (await savePiece(p)) n++
+    setBusy(false); onClose()
+    toast(`${n} piezas creadas en ${monthLabel(month).toLowerCase()}. Completá los temas.`, { tone: 'ok' })
+  }
+  return (
+    <Modal onClose={onClose} title={`Copiar ${monthLabel(shiftMonth(month, -1)).toLowerCase()} a ${monthLabel(month).toLowerCase()}`}
+      footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={busy || !plan.length} onClick={go}>{busy ? 'Creando…' : `Crear ${plan.length} piezas`}</button></>}>
+      <div className="space-y-3 text-[14px]">
+        <p>Se crean las mismas piezas de {space.name} que en {monthLabel(shiftMonth(month, -1)).toLowerCase()}, en los mismos días de la semana y a la misma hora, como ideas con el tema por definir.</p>
+        <div className="flex flex-wrap gap-1.5">{byType.map(([t, n]) => <span key={t} className="chip"><TypeIcon type={t} size={13} />{n} {PIECE_TYPE[t].label.toLowerCase()}</span>)}</div>
+        <p className="text-[13px] text-muted">Días: {days.map((d) => fmt(d, 'EEE d')).join(', ')}</p>
+        {(moved > 0 || skipped > 0) && <p className="text-[13px] text-muted">{[moved && `${moved} caía${moved > 1 ? 'n' : ''} en días que ya pasaron: se ${moved > 1 ? 'corren' : 'corre'} a la semana siguiente.`, skipped && `${skipped} no entra${skipped > 1 ? 'n' : ''} en lo que queda del mes y no se crea${skipped > 1 ? 'n' : ''}.`].filter(Boolean).join(' ')}</p>}
+        <p className="text-[13px] text-muted">No se copian textos, imágenes, aprobaciones ni extras.</p>
+        {existing > 0 && <p className="rounded-lg border border-warn/30 bg-warn/10 px-2.5 py-2 text-[13px] text-warn">Este mes ya tiene {existing} piezas: las nuevas se suman a esas.</p>}
+      </div>
+    </Modal>
   )
 }
 
@@ -213,7 +256,7 @@ function AgreementEditor({ space, month, videos, statics, notes, special, onDone
     <div className="space-y-2.5">
       <label className="flex items-center justify-between gap-2 text-xs text-muted">Videos / reels por mes<input type="number" min={0} className="input h-8 w-20" value={v} onChange={(e) => setV(Math.max(0, Number(e.target.value) || 0))} /></label>
       <label className="flex items-center justify-between gap-2 text-xs text-muted">Fotos, carruseles o gráficas<input type="number" min={0} className="input h-8 w-20" value={st} onChange={(e) => setSt(Math.max(0, Number(e.target.value) || 0))} /></label>
-      <textarea rows={2} className="input text-[13px]" placeholder="Condiciones (ej.: solo publicación, sin community management…)" value={n} onChange={(e) => setN(e.target.value)} />
+      <textarea spellCheck lang="es" autoCapitalize="sentences" rows={2} className="input text-[13px]" placeholder="Condiciones (ej.: solo publicación, sin community management…)" value={n} onChange={(e) => setN(e.target.value)} />
       <input className="input h-9 text-[13px]" placeholder="Extra a tener en cuenta (ej.: CM a partir de enero)" value={extra} onChange={(e) => setExtra(e.target.value)} />
       <div className="seg w-full">
         <button type="button" className={'flex-1 ' + (scope === 'month' ? 'on' : '')} onClick={() => setScope('month')}>Solo {monthLabel(month).split(' ')[0].toLowerCase()}</button>

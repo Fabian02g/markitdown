@@ -4,6 +4,8 @@ import clsx from 'clsx'
 import { Plus, Clapperboard } from 'lucide-react'
 import { MonthGrid, MonthNav } from '../components/Calendar'
 import { PieceRow } from '../components/Content'
+import { UpcomingDates } from '../components/UpcomingDates'
+import { marksForMonth } from '../lib/specialDates'
 import { DnD, Draggable, Droppable } from '../components/dnd'
 import { Dot, Empty, PageHead, Progress, Segmented, HScroll } from '../components/ui'
 import { PIECE_STATUS, PIECE_STATUS_ORDER, PLAN_STAGES } from '../lib/constants'
@@ -33,6 +35,7 @@ export default function Editorial() {
   const monthPieces = useMemo(() => pieces.filter((p) => (client === 'all' || p.space_id === client) && p.publish_date?.slice(0, 7) === month).sort(byPublish), [pieces, client, month])
   const undated = pieces.filter((p) => !p.publish_date && (client === 'all' || p.space_id === client))
   const agenda = useMemo(() => toAgenda([], monthPieces, map), [monthPieces, map])
+  const marks = useMemo(() => marksForMonth(month, clients.filter((c) => client === 'all' || c.id === client)), [month, clients, client])
 
   return (
     <>
@@ -45,6 +48,8 @@ export default function Editorial() {
         {clients.map((c) => <button key={c.id} className={clsx('chip shrink-0', client === c.id && 'chip-on')} onClick={() => setClient(c.id)}><Dot color={c.color} size={7} />{c.name}</button>)}
       </HScroll>
 
+      <UpcomingDates clients={clients.filter((c) => client === 'all' || c.id === client)} spaceId={client === 'all' ? undefined : client} />
+
       <div className="card card-pad">
         <MonthNav month={month} onChange={setMonth}>
           <HScroll className="max-w-full sm:ml-auto">
@@ -52,7 +57,7 @@ export default function Editorial() {
           </HScroll>
         </MonthNav>
 
-        {view === 'cal' && <MonthGrid month={month} items={agenda} maxPerDay={5}
+        {view === 'cal' && <MonthGrid month={month} items={agenda} maxPerDay={5} marks={marks}
           onDayClick={(k) => openModal({ type: 'piece', preset: { publish_date: k, ...(client !== 'all' ? { space_id: client } : {}) } })} />}
 
         {view === 'list' && (monthPieces.length
