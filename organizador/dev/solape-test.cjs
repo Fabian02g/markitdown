@@ -15,7 +15,7 @@ const BASE = process.env.BASE || 'http://localhost:5174'
     for (const r of ['/', '/agenda', '/semana', '/tareas', '/editorial', '/hoy', '/notas', '/proyectos', '/clientes', '/config']) {
       await p.goto(BASE + r); await p.evaluate((v) => document.documentElement.style.setProperty('--host-badge', v), badge)
       await p.waitForTimeout(900)
-      const btn = p.getByRole('button', { name: /Entendido|Cerrar/ }).first(); if (await p.getByText('Novedades en Mi Panel').isVisible().catch(() => false)) { await btn.click(); await p.waitForTimeout(400) }
+      const btn = p.getByRole('button', { name: /Entendido|Cerrar/ }).first(); if (await p.getByText('Novedades de la app').isVisible().catch(() => false)) { await btn.click(); await p.waitForTimeout(400) }
       for (let i = 0; i < 3; i++) { await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(350) }
       const res = await p.evaluate(() => {
         const nav = document.querySelector('nav.fixed'); const fab = nav.querySelector('[aria-label="Captura rápida"]')

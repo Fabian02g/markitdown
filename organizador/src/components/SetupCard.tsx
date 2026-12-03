@@ -34,7 +34,7 @@ export function SetupCard() {
         </span>
         <div className="min-w-0">
           {needInstall ? <>
-            <h2 className="h2">Instalá Mi Panel en tu celular</h2>
+            <h2 className="h2">Instalá la app en tu celular</h2>
             {isIOS() ? (
               <p className="mt-1 text-[13px] text-muted">
                 En Safari tocá <Share size={13} className="inline -mt-0.5" /> <b className="text-ink">Compartir</b> → <b className="text-ink">Agregar a inicio</b>.

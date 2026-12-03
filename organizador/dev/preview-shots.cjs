@@ -27,7 +27,7 @@ const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `$
   const m = await (await b.newContext({ ...devices['iPhone 13'] })).newPage()
   await m.goto(BASE + '/login'); await m.getByPlaceholder('Correo').fill(email); await m.getByPlaceholder('Contraseña').fill('secreto123')
   await m.getByRole('button', { name: 'Ingresar' }).click(); await m.getByText(/, Aracely/).waitFor()
-  await m.getByText('Novedades en Mi Panel').waitFor({ timeout: 8000 }); await m.waitForTimeout(900)
+  await m.getByText('Novedades de la app').waitFor({ timeout: 8000 }); await m.waitForTimeout(900)
   await m.screenshot({ path: path.join(OUT, 'p1-novedades.png') })
   await m.getByRole('button', { name: '¡Entendido!' }).click(); await m.waitForTimeout(600)
   await m.getByRole('button', { name: 'Ocultar' }).click().catch(() => {}); await m.waitForTimeout(400)
@@ -38,7 +38,7 @@ const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `$
   await m.keyboard.press('Escape')
   // compu: sugerencia de publicación
   await d.goto(BASE + '/'); await d.waitForTimeout(800)
-  if (await d.getByText('Novedades en Mi Panel').isVisible()) { await d.getByRole('button', { name: '¡Entendido!' }).click(); await d.waitForTimeout(400) }
+  if (await d.getByText('Novedades de la app').isVisible()) { await d.getByRole('button', { name: '¡Entendido!' }).click(); await d.waitForTimeout(400) }
   await d.getByRole('button', { name: 'Nueva tarea' }).first().click()
   await d.getByRole('dialog').getByRole('button', { name: 'One Box Courier' }).click()
   await d.getByRole('dialog').getByPlaceholder('¿Qué tenés que hacer?').fill('Hacer reel de envíos gratis'); await d.waitForTimeout(500)

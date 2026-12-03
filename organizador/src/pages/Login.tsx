@@ -1,3 +1,4 @@
+import { ApLogo } from '../components/ApLogo'
 import { useState } from 'react'
 import { supabase, configured } from '../lib/supabase'
 
@@ -35,9 +36,9 @@ export default function Login() {
     <div className="grid min-h-full place-items-center px-4 py-10" style={{ background: 'radial-gradient(800px 400px at 20% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%), var(--bg)' }}>
       <div className="w-full max-w-sm pop-in">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl text-lg font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>M</div>
-          <h1 className="text-2xl font-semibold tracking-tight">Mi Panel</h1>
-          <p className="mt-1 text-sm text-muted">Tu centro de organización personal y profesional</p>
+          <ApLogo size={68} className="mx-auto mb-4 rounded-2xl shadow-xl" />
+          <h1 className="text-2xl font-semibold tracking-tight">Aracely Pereira</h1>
+          <p className="mt-1 text-sm text-muted">Marketing y fotos</p>
         </div>
         {!configured && <p className="mb-4 rounded-xl border border-warn/40 bg-warn/10 p-3 text-xs">Falta configurar la conexión con Supabase (variables VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY).</p>}
         <form onSubmit={submit} className="card space-y-3 p-5">

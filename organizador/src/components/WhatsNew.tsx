@@ -35,7 +35,7 @@ export function WhatsNew() {
   return (
     <AnimatePresence>
       {open && !otherModal && (
-        <Modal key="whatsnew" onClose={close} title={<span className="flex items-center gap-2"><Sparkles size={17} className="text-accent-2" />Novedades en Mi Panel</span>}
+        <Modal key="whatsnew" onClose={close} title={<span className="flex items-center gap-2"><Sparkles size={17} className="text-accent-2" />Novedades de la app</span>}
           footer={<button className="btn btn-primary w-full sm:w-auto" onClick={close}>¡Entendido!</button>}>
           {list.map((u) => (
             <div key={u.id} className="mb-2">

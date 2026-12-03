@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate, useNavigationType, useOutlet } from 
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { ConfettiLayer, ease } from './motion'
 import { ChotoCelebration, PawTrail, logoTap } from './ChotoMoments'
+import { ApLogo } from './ApLogo'
 import { WhatsNew } from './WhatsNew'
 import { RefreshCw, Sun, Moon, Clock, Megaphone } from 'lucide-react'
 import { toggleTheme, useTheme } from '../lib/theme'
@@ -63,7 +64,6 @@ function ThemeButton() {
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const spaces = useSpaces()
-  const profile = useStore((s) => s.profile)
   const syncing = useStore((s) => s.syncing)
   const fijos = spaces.filter((s) => s.kind === 'fijo')
   const clients = spaces.filter((s) => s.kind === 'cliente')
@@ -72,12 +72,10 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className={clsx('flex items-center gap-3 px-3 pb-4 pt-1', onNavigate && 'pr-12')}>
-        <div onClick={logoTap} className="grid h-9 w-9 cursor-pointer select-none place-items-center rounded-xl text-[15px] font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>
-          {(profile?.display_name || 'M').charAt(0).toUpperCase()}
-        </div>
+        <span className="cursor-pointer select-none"><ApLogo size={38} className="shrink-0 rounded-xl" onClick={logoTap} /></span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">Mi Panel</div>
-          <div className="truncate text-xs text-muted">{profile?.display_name}</div>
+          <div className="truncate text-sm font-semibold">Aracely Pereira</div>
+          <div className="truncate text-xs text-muted">Marketing y fotos</div>
         </div>
         <ThemeButton />
       </div>

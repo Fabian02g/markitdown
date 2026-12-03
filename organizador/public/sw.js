@@ -1,7 +1,7 @@
 /* Service worker: notificaciones push + funcionamiento como app instalada */
-const CACHE = 'mipanel-v2'
+const CACHE = 'mipanel-v3'
 const MAX_ASSETS = 60
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png']
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
