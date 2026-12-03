@@ -1,5 +1,5 @@
 /* Service worker: notificaciones push + funcionamiento como app instalada */
-const CACHE = 'mipanel-v3'
+const CACHE = 'mipanel-v4'
 const MAX_ASSETS = 60
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png']
 
