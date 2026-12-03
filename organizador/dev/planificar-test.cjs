@@ -28,6 +28,11 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (
   ok(await p.getByRole('dialog').locator('input[type=date]').first().inputValue() === `${info.month.slice(0, 4)}-12-25` && await p.getByRole('dialog').getByPlaceholder('Título o tema').inputValue() === 'Navidad', 'Planificar abre la pieza con fecha 25/12 y título')
   await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (await p.getByRole('dialog').isVisible().catch(() => false)) { p.once('dialog', (x) => x.accept()); await p.keyboard.press('Escape') }
   await p.waitForTimeout(400)
+  // 1b) también en Mi agenda: calendario y detalle del día
+  await p.goto(BASE + `/agenda?d=${info.month.slice(0, 4)}-12-24`); await p.waitForTimeout(1200)
+  ok(await p.locator('[title*="Nochebuena"]').first().waitFor({ timeout: 8000 }).then(() => true, () => false), 'Mi agenda: Nochebuena marcada en el calendario')
+  ok(await p.locator('#dia-detalle').getByText('Nochebuena').waitFor({ timeout: 8000 }).then(() => true, () => false), 'Mi agenda: el detalle del 24 dice Nochebuena')
+  await p.screenshot({ path: path.join(OUT, 'p-agenda.png') })
   // 2) ficha de marca
   await p.goto(BASE + `/espacio/${info.id}`); await p.waitForTimeout(1500)
   await p.getByRole('button', { name: 'Completar' }).click(); await p.waitForTimeout(500)

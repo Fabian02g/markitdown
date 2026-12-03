@@ -20,7 +20,7 @@ const BASE = process.env.BASE || 'http://localhost:5174'
   }
   let fails = 0; const check = (ok, msg) => { console.log(ok ? 'ok  ' : 'FALLA', msg); if (!ok) fails++ }
   await p.goto(BASE + '/semana'); await p.waitForTimeout(1200)
-  await drag(p.getByText('Tarea arrastrable').first(), p.locator(`[data-drop-id="day:${dk(thu)}"]`))
+  await drag(p.locator('[data-drop-id]').getByText('Tarea arrastrable').first(), p.locator(`[data-drop-id="day:${dk(thu)}"]`))
   check((await state()).d === dk(thu), 'Semana: pasa al jueves')
   check(!(await p.getByRole('dialog').isVisible().catch(() => false)), 'Semana: no abre la tarea al soltar')
   await p.goto(BASE + '/tareas'); await p.waitForTimeout(800); await p.getByRole('button', { name: 'Columnas' }).click(); await p.waitForTimeout(700)

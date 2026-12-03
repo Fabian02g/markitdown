@@ -194,7 +194,7 @@ export function WeekCard({ item }: { item: AgendaItem }) {
   )
 }
 
-export function DayList({ date, items, onPrev, onNext }: { date: string; items: AgendaItem[]; onPrev: () => void; onNext: () => void }) {
+export function DayList({ date, items, onPrev, onNext, special }: { date: string; items: AgendaItem[]; onPrev: () => void; onNext: () => void; special?: SpecialDate[] }) {
   const list = items.filter((i) => i.date === date)
   const timed = list.filter((i) => i.time)
   const untimed = list.filter((i) => !i.time)
@@ -205,7 +205,8 @@ export function DayList({ date, items, onPrev, onNext }: { date: string; items: 
         <div className="min-w-[160px] text-center text-sm font-semibold">{fmt(date, "EEEE d 'de' MMMM")}</div>
         <button className="btn btn-icon btn-sm" onClick={onNext} aria-label="Día siguiente"><ChevronRight size={16} /></button>
       </div>
-      {list.length === 0 && <p className="py-8 text-center text-sm text-muted">Nada agendado este día.</p>}
+      {!!special?.length && <p className="mb-2 flex flex-wrap items-center justify-center gap-1.5 text-[13px] font-medium text-accent-2"><Sparkles size={14} />{special.map((d) => d.label).join(' · ')}</p>}
+      {list.length === 0 && <p className={special?.length ? 'py-5 text-center text-sm text-muted' : 'py-8 text-center text-sm text-muted'}>Nada agendado este día.</p>}
       <div className="space-y-1.5">
         {timed.map((i) => (
           <div key={itemKey(i)} className="flex gap-3">

@@ -5,7 +5,8 @@ import { Hand, Plus, Search, SlidersHorizontal, X, ListTodo } from 'lucide-react
 import { useMedia } from '../lib/useMedia'
 import { PRIORITY, TASK_STATUS, TASK_STATUS_ORDER } from '../lib/constants'
 import { addDaysKey, fmt, relDay, todayKey, weekDays } from '../lib/dates'
-import { byDue, isTaskOverdue, normalize, toAgenda, useSpaceMap, useSpaces } from '../lib/selectors'
+import { byDue, isTaskOverdue, normalize, toAgenda, useClients, useSpaceMap, useSpaces } from '../lib/selectors'
+import { marksForMonth } from '../lib/specialDates'
 import { openModal, saveTask, useStore } from '../lib/store'
 import type { Priority, Task, TaskStatus } from '../lib/types'
 import { TaskRow } from './TaskRow'
@@ -23,6 +24,7 @@ const writePref = (k: string, v: string) => { try { localStorage.setItem(k, v) }
 
 export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { spaceId?: string; initialDate?: DateFilter; lockKind?: 'fijo' | 'cliente' | 'personal' | 'proyecto' }) {
   const tasks = useStore((s) => s.tasks)
+  const clients = useClients()
   const spaces = useSpaces()
   const map = useSpaceMap()
   const profile = useStore((s) => s.profile)
@@ -206,9 +208,9 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
             )}
           </div>
           <div className="mt-3">
-            {cal === 'month' && <><MonthNav month={month} onChange={setMonth} /><MonthGrid month={month} items={agenda} onDayClick={(k) => { setDay(k); setCal('day') }} /></>}
+            {cal === 'month' && <><MonthNav month={month} onChange={setMonth} /><MonthGrid month={month} items={agenda} marks={marksForMonth(month, clients)} onDayClick={(k) => { setDay(k); setCal('day') }} /></>}
             {cal === 'week' && <WeekGrid days={weekDays(day)} items={agenda} onAdd={(k) => newTask({ due_date: k })} hoursPerDay={profile?.work_hours_per_day} />}
-            {cal === 'day' && <DayList date={day} items={agenda} onPrev={() => setDay(addDaysKey(day, -1))} onNext={() => setDay(addDaysKey(day, 1))} />}
+            {cal === 'day' && <DayList date={day} items={agenda} special={marksForMonth(day.slice(0, 7), clients).get(day)} onPrev={() => setDay(addDaysKey(day, -1))} onNext={() => setDay(addDaysKey(day, 1))} />}
           </div>
           <p className="mt-3 text-xs text-faint">Arrastrá una tarea a otro día para moverla. Tocá un día para verlo en detalle.</p>
         </div>
