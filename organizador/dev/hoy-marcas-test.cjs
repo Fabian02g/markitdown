@@ -19,6 +19,7 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (
       await s.saveTask({ title: 'Fotos de B', space_id: sps[1].id, due_date: k(0), due_time: '09:00' })
       await s.saveTask({ title: 'Atrasada de B', space_id: sps[1].id, due_date: k(-2) })
       await s.saveTask({ title: 'Suelta', due_date: k(0) })
+      await s.saveTask({ title: 'Mañana de A', space_id: sps[0].id, due_date: k(1), estimate_min: 90 })
       return sps.map((x) => x.name) })
     await p.waitForTimeout(1200)
     const board = (n) => p.locator(`[data-board="${n}"]`)
@@ -31,6 +32,19 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (
     else { const a = await board(names[0]).boundingBox(), c = await board(names[1]).boundingBox(); ok(c.y > a.y, 'movil: tableros uno debajo del otro') }
     const ov = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth); ok(!ov, `${name}: sin scroll horizontal`)
     if (SHOTS) { await p.locator('section.card', { has: p.getByRole('heading', { name: 'Hoy' }) }).screenshot({ path: `${SHOTS}/hoy-${name}.png` }) }
+    // secciones que se abren al tocarlas
+    const tm = board(names[0]).locator('button[aria-expanded]', { hasText: /^Mañana/ })
+    ok(await tm.getAttribute('aria-expanded') === 'false' && /1h30m · 1/.test(await tm.innerText()), `${name}: "Mañana" cerrada, con tiempo y cantidad`)
+    ok(!(await board(names[0]).getByText('Mañana de A').isVisible().catch(() => false)), `${name}: lo de mañana no ocupa lugar`)
+    await tm.click(); await p.waitForTimeout(300)
+    ok(await board(names[0]).getByText('Mañana de A').isVisible(), `${name}: tocar "Mañana" la abre`)
+    await tm.click(); await p.waitForTimeout(200)
+    // + agrega una tarea en esa marca
+    await board(names[1]).getByRole('button', { name: `Nueva tarea en ${names[1]}` }).click(); await p.waitForTimeout(700)
+    const dlg = p.getByRole('dialog')
+    ok(await dlg.locator('.chip-on', { hasText: names[1] }).count() === 1, `${name}: "+" abre una tarea nueva ya en ${names[1]}`)
+    await p.keyboard.press('Escape'); await p.waitForTimeout(500)
+    if (await dlg.isVisible().catch(() => false)) { await dlg.getByRole('button', { name: 'Cancelar' }).click().catch(() => {}); await p.waitForTimeout(400) }
     // completar dentro del tablero
     await board(names[0]).getByRole('button', { name: 'Marcar como hecha' }).first().click()
     await p.waitForTimeout(900)

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import clsx from 'clsx'
 import { ChevronLeft, ChevronRight, CheckSquare2, Sparkles, Star, Users } from 'lucide-react'
 import type { SpecialDate } from '../lib/specialDates'
-import { WEEKDAYS_SHORT, monthLabel, monthMatrix, shiftMonth, todayKey, fmt, addDaysKey } from '../lib/dates'
+import { WEEKDAYS_SHORT, monthLabel, monthMatrix, shiftMonth, todayKey, fmt, addDaysKey, cap } from '../lib/dates'
 import type { AgendaItem } from '../lib/selectors'
 import { openModal, savePiece, saveTask, toggleTask } from '../lib/store'
 import { PIECE_STATUS } from '../lib/constants'
@@ -173,17 +173,19 @@ export function WeekGrid({ days, items, onAdd, hoursPerDay = 8, showLoad = true 
   )
 }
 
-export function WeekCard({ item, hideSpace }: { item: AgendaItem; hideSpace?: boolean }) {
+export function WeekCard({ item, hideSpace, showDate, bar }: { item: AgendaItem; hideSpace?: boolean; showDate?: boolean; bar?: boolean }) {
   const color = item.space?.color ?? '#8b5cf6'
   // contenedor + (círculo | ícono) + botón que abre: sin controles anidados
   return (
-    <div className={clsx('flex items-start gap-1 rounded-xl border border-line bg-surface-2 py-1 pl-0.5 pr-2 transition-colors hover:border-line-strong', item.overdue && 'border-danger/40 bg-danger/10', item.done && 'opacity-50')}>
+    <div className={clsx('flex items-start gap-1 rounded-xl border border-line bg-surface-2 py-1 pl-0.5 pr-2 transition-colors hover:border-line-strong', item.overdue && 'border-danger/40 bg-danger/10', item.done && 'opacity-50')}
+      style={bar ? { borderLeftColor: color, borderLeftWidth: 3 } : undefined}>
       {item.kind === 'task'
         ? <CheckCircle checked={item.done} onChange={() => toggleTask(item.task!)} color={color} />
         : <span className="grid h-8 w-8 shrink-0 place-items-center"><span className="grid h-[22px] w-[22px] place-items-center rounded-full" style={{ background: color + '26', color: ink(color) }}><TypeIcon type={item.piece!.type} size={12} /></span></span>}
       <button type="button" onClick={() => openItem(item)} className="min-w-0 flex-1 py-1 text-left">
         <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.task?.is_top && !item.done && <Star size={12} className="mr-1 inline -translate-y-px fill-current text-accent-2" aria-label="Prioridad del día" />}{item.title}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
+          {showDate && <span>{cap(fmt(item.date, 'EEE d'))}</span>}
           {item.time && <span className="tabular-nums">{item.time}</span>}
           {item.space && !hideSpace && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
           <span>{item.sub}</span>
