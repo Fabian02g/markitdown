@@ -188,6 +188,7 @@ export function WeekCard({ item, hideSpace }: { item: AgendaItem; hideSpace?: bo
           {item.space && !hideSpace && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
           <span>{item.sub}</span>
           {item.overdue && <span className="font-medium text-danger">vencida</span>}
+          {!item.done && (item.task?.postponed ?? 0) > 0 && <span className={clsx((item.task!.postponed) >= 2 && 'font-medium text-warn')}>postergada {item.task!.postponed === 1 ? '1 vez' : `${item.task!.postponed} veces`}</span>}
         </div>
       </button>
     </div>

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { CalendarClock, ListChecks, Paperclip, Star, Users } from 'lucide-react'
+import { CalendarClock, ListChecks, Paperclip, Repeat, Star, Users } from 'lucide-react'
 import { PRIORITY, TASK_STATUS } from '../lib/constants'
 import { hm, relDay } from '../lib/dates'
 import { isPast, isTaskOverdue, useSpaceMap } from '../lib/selectors'
@@ -48,6 +48,7 @@ export function TaskRow({ task, showSpace = true, compact, swipe }: { task: Task
             )}
             {showSpace && sp && <span className="inline-flex items-center gap-1.5"><Dot color={sp.color} size={6} />{sp.name}</span>}
             {task.category && !compact && <span>{task.category}</span>}
+            {task.status !== 'done' && task.postponed > 0 && <span className={clsx('inline-flex items-center gap-1', task.postponed >= 2 && 'font-medium text-warn')} title="Veces que la pasaste para más adelante"><Repeat size={12} />Postergada {task.postponed === 1 ? '1 vez' : `${task.postponed} veces`}</span>}
             {task.subtasks.length > 0 && <span className="inline-flex items-center gap-1"><ListChecks size={12} />{subDone}/{task.subtasks.length}</span>}
             {nAtt > 0 && <span className="inline-flex items-center gap-1"><Paperclip size={12} />{nAtt}</span>}
             {!compact && task.tags.slice(0, 3).map((t) => <span key={t} className="text-faint">#{t}</span>)}

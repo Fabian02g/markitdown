@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import clsx from 'clsx'
 import { useShallow } from 'zustand/react/shallow'
-import { CheckCircle2, ChevronDown, ExternalLink, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Download, ExternalLink, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react'
 import { APPROVAL, CHANNELS, PIECE_STATUS, PIECE_STATUS_ORDER, PIECE_TYPE, PILLARS } from '../lib/constants'
 import { hm, fmt, localDay } from '../lib/dates'
 import { useClients } from '../lib/selectors'
@@ -10,6 +10,7 @@ import { coverUrl } from '../lib/supabase'
 import type { Approval, Piece, PieceStatus, PieceType } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
 import { FramePicker } from './FramePicker'
+import { saveImages } from '../lib/download'
 import { driveId, driveView } from '../lib/drive'
 import { Badge, ConfirmButton, Dot, Field, HScroll, Modal } from './ui'
 import { useMedia } from '../lib/useMedia'
@@ -129,6 +130,8 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 <div key={p} className="group relative h-20 w-20 overflow-hidden rounded-xl border border-line bg-surface-2">
                   <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
                   <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
+                  <button type="button" aria-label={`Descargar imagen ${i + 1}`} onClick={() => saveImages([coverUrl(p)], d.title || 'diseno')}
+                    className="absolute bottom-0.5 right-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><Download size={12} /></button>
                   <button type="button" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
                     className="absolute right-0.5 top-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
                 </div>
@@ -140,6 +143,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
               {(d.type === 'reel' || d.type === 'video') && <FramePicker disabled={uploading} onPick={(f) => onFiles([f], true)} />}
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
             </div>
+            {d.images.length > 1 && <button type="button" className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-accent-2 hover:underline" onClick={() => saveImages(d.images.map(coverUrl), d.title || 'diseno')}><Download size={13} />Descargar todas ({d.images.length})</button>}
           </div>
   </>)
   const linksFields = (<>

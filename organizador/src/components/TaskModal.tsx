@@ -11,7 +11,7 @@ import { ReminderRules } from './ReminderRules'
 import { guessPieceType, looksLikeContent } from '../lib/contentHint'
 import { ConfirmButton, Dot, Field, HScroll, Modal, TagInput } from './ui'
 
-type Draft = Omit<Task, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'completed_at' | 'sort'>
+type Draft = Omit<Task, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'completed_at' | 'sort' | 'postponed'>
 
 const blank = (preset?: Partial<Task>): Draft => ({
   space_id: null, title: '', description: '', category: '', tags: [], priority: 'medium', status: 'todo',

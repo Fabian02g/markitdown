@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
-import { Hand, Plus, Search, SlidersHorizontal, X, ListTodo } from 'lucide-react'
+import { Hand, Plus, Repeat, Search, SlidersHorizontal, X, ListTodo } from 'lucide-react'
 import { useMedia } from '../lib/useMedia'
 import { PRIORITY, TASK_STATUS, TASK_STATUS_ORDER } from '../lib/constants'
 import { addDaysKey, fmt, relDay, todayKey, weekDays } from '../lib/dates'
@@ -15,7 +15,7 @@ import { DayList, MonthGrid, MonthNav, WeekGrid } from './Calendar'
 import { ChotoSleeping } from './Choto'
 import { Empty, Modal, Segmented } from './ui'
 
-export type DateFilter = 'all' | 'today' | 'overdue' | 'week' | 'none' | 'done'
+export type DateFilter = 'all' | 'today' | 'overdue' | 'week' | 'none' | 'done' | 'postponed'
 type View = 'list' | 'kanban' | 'calendar'
 type CalMode = 'month' | 'week' | 'day'
 
@@ -60,9 +60,10 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
       if (fDate === 'overdue' && !isTaskOverdue(t)) return false
       if (fDate === 'week' && !(t.due_date && t.due_date >= T && t.due_date <= W)) return false
       if (fDate === 'none' && t.due_date) return false
+      if (fDate === 'postponed' && !(t.postponed > 0 && t.status !== 'done')) return false
       if (n && ![t.title, t.description, t.notes, t.category, t.tags.join(' ')].some((x) => normalize(x).includes(n))) return false
       return true
-    }).sort(byDue)
+    }).sort((a, b) => fDate === 'postponed' ? b.postponed - a.postponed || byDue(a, b) : byDue(a, b))
   }, [tasks, spaceId, fSpace, fKind, fStatus, fPrio, fCat, fDate, q, map])
 
   const active = [fSpace !== 'all', fStatus !== 'open', fPrio !== 'all', fCat !== 'all', fDate !== 'all', !lockKind && fKind !== 'all', !!q].filter(Boolean).length
@@ -72,6 +73,7 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
   // agrupar la lista por fecha
   const groups = useMemo(() => {
     const T = todayKey()
+    if (fDate === 'postponed') return filtered.length ? [['Las que más pasaste para adelante', filtered] as [string, Task[]]] : []
     const g = new Map<string, Task[]>()
     for (const t of filtered) {
       const k = !t.due_date ? 'Sin fecha' : isTaskOverdue(t) && t.due_date < T ? 'Vencidas' : t.due_date === T ? 'Hoy' : relDay(t.due_date)
@@ -79,7 +81,8 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
     }
     const order = (k: string) => (k === 'Vencidas' ? 0 : k === 'Hoy' ? 1 : k === 'Sin fecha' ? 3 : 2)
     return [...g.entries()].sort((a, b) => order(a[0]) - order(b[0]))
-  }, [filtered])
+  }, [filtered, fDate])
+  const nPostponed = useMemo(() => tasks.filter((t) => t.postponed > 0 && t.status !== 'done' && (!spaceId || t.space_id === spaceId)).length, [tasks, spaceId])
 
   const agenda = useMemo(() => toAgenda(filtered, [], map), [filtered, map])
 
@@ -128,7 +131,7 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <select className={sel} value={fDate} onChange={(e) => setFDate(e.target.value as DateFilter)} aria-label="Fecha">
-          <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option>
+          <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option><option value="postponed">Postergadas</option>
         </select>
         {active > 0 && <button className="btn btn-ghost btn-sm shrink-0" onClick={reset}><X size={14} />Limpiar ({active})</button>}
         </div>
@@ -161,12 +164,19 @@ export function TaskExplorer({ spaceId, initialDate = 'all', lockKind }: { space
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select></label>
         <label className="block"><span className="label">Fecha</span><select className="input" value={fDate} onChange={(e) => setFDate(e.target.value as DateFilter)} aria-label="Fecha">
-          <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option>
+          <option value="all">Cualquier fecha</option><option value="today">Hoy</option><option value="overdue">Vencidas</option><option value="week">Próximos 7 días</option><option value="none">Sin fecha</option><option value="postponed">Postergadas</option>
         </select></label>
           </div>
         </Modal>
       )}
 
+      {(nPostponed > 0 || fDate === 'postponed') && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <button type="button" aria-pressed={fDate === 'postponed'} className={clsx('chip', fDate === 'postponed' && 'chip-on')}
+            onClick={() => setFDate(fDate === 'postponed' ? 'all' : 'postponed')}><Repeat size={12} />Postergadas · {nPostponed}</button>
+          {fDate === 'postponed' && <span className="text-xs text-muted">Las que pasaste para más adelante cuando ya te tocaban.</span>}
+        </div>
+      )}
       {view === 'list' && phone && filtered.some((t) => t.status !== 'done') && <GestureTip />}
       {view === 'list' && (
         <div className="card p-2">
