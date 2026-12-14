@@ -42,6 +42,7 @@ export default function Config() {
   const [pushOn, setPushOn] = useState<boolean | null>(null)
   const [devices, setDevices] = useState<{ id: string; device: string; created_at: string; endpoint: string }[]>([])
   const [myEndpoint, setMyEndpoint] = useState('')
+  const [showStats, setShowStats] = useState(() => { try { return localStorage.getItem('panel-resumen') !== 'off' } catch { return true } })
   const [editing, setEditing] = useState<Space | 'new' | null>(null)
   const [importMsg, setImportMsg] = useState('')
   const [pwd, setPwd] = useState('')
@@ -66,6 +67,7 @@ export default function Config() {
     await Promise.all([saveSpace({ id: s.id, sort: j }), saveSpace({ id: other.id, sort: i })])
   }
   const applyTheme = (t: 'dark' | 'light') => setTheme(t)
+  const pickStats = (v: boolean) => { setShowStats(v); try { localStorage.setItem('panel-resumen', v ? 'on' : 'off') } catch { /* sin almacenamiento */ } }
 
   return (
     <>
@@ -85,6 +87,13 @@ export default function Config() {
               <div className="seg">
                 <button className={clsx(theme === 'dark' && 'on', 'flex items-center gap-1.5')} onClick={() => applyTheme('dark')}><Moon size={13} />Oscuro</button>
                 <button className={clsx(theme === 'light' && 'on', 'flex items-center gap-1.5')} onClick={() => applyTheme('light')}><Sun size={13} />Claro</button>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="label mb-0">Resumen del día en el panel</span>
+              <div className="seg">
+                <button className={clsx(showStats && 'on')} aria-pressed={showStats} onClick={() => pickStats(true)}>Mostrar</button>
+                <button className={clsx(!showStats && 'on')} aria-pressed={!showStats} onClick={() => pickStats(false)}>Ocultar</button>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">

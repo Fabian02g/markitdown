@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { CountUp, celebrate, rise, stagger } from '../components/motion'
+import { CountUp, celebrate } from '../components/motion'
 import { Link, useNavigate } from 'react-router-dom'
 import clsx from 'clsx'
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock, Megaphone, Plus, Star, Target } from 'lucide-react'
@@ -19,18 +19,6 @@ import { useMedia } from '../lib/useMedia'
 import { TypeIcon } from '../components/TypeIcon'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-
-function Stat({ icon, label, value, tone, onClick }: { icon: React.ReactNode; label: string; value: React.ReactNode; tone?: string; onClick?: () => void }) {
-  return (
-    <motion.button variants={rise} whileTap={{ scale: 0.97 }} onClick={onClick} className="card glow-hover group flex flex-col items-start gap-2 p-3 text-left transition-colors hover:border-line-strong sm:gap-3 sm:p-5">
-      <span className="grid h-7 w-7 place-items-center rounded-lg sm:h-9 sm:w-9 sm:rounded-xl" style={{ background: `color-mix(in srgb, ${tone ?? 'var(--accent)'} 16%, transparent)`, color: tone ?? 'var(--accent-2)' }}>{icon}</span>
-      <div>
-        <div className="text-xl font-semibold tabular-nums tracking-tight sm:text-2xl">{typeof value === 'number' ? <CountUp value={value} /> : value}</div>
-        <div className="text-[11px] leading-tight text-muted sm:text-[12px]">{label}</div>
-      </div>
-    </motion.button>
-  )
-}
 
 function MiniCalendar({ items }: { items: AgendaItem[] }) {
   const nav = useNavigate()
@@ -120,12 +108,12 @@ export default function Dashboard() {
 
   const wide = useMedia('(min-width: 1280px)')
   const stats: { icon: React.ReactNode; label: string; value: React.ReactNode; tone?: string; to: string }[] = [
-    { icon: <CalendarClock size={18} />, label: 'Pendientes hoy', value: d.pending.length, to: '/tareas?f=today' },
-    { icon: <CheckCircle2 size={18} />, label: 'Completadas hoy', value: d.doneToday.length, tone: 'var(--ok)', to: '/tareas?f=done' },
-    { icon: <AlertTriangle size={18} />, label: 'Vencidas', value: d.overdue.length, tone: d.overdue.length ? 'var(--danger)' : 'var(--faint)', to: '/tareas?f=overdue' },
-    { icon: <Clock size={18} />, label: 'Entregas (7 días)', value: deliveries.length + tasks.filter((t) => t.status !== 'done' && !t.is_meeting && t.due_date && t.due_date > T && t.due_date <= addDaysKey(T, 7)).length, tone: '#38bdf8', to: '/semana' },
-    { icon: <Megaphone size={18} />, label: 'Publicaciones semana', value: d.pubsWeek.length, tone: '#f472b6', to: '/editorial' },
-    { icon: <Target size={18} />, label: 'Estimado hoy', value: fmtMinutes(d.minutes), tone: '#facc15', to: '/semana' },
+    { icon: <CalendarClock size={wide ? 15 : 18} />, label: 'Pendientes hoy', value: d.pending.length, to: '/tareas?f=today' },
+    { icon: <CheckCircle2 size={wide ? 15 : 18} />, label: 'Completadas hoy', value: d.doneToday.length, tone: 'var(--ok)', to: '/tareas?f=done' },
+    { icon: <AlertTriangle size={wide ? 15 : 18} />, label: 'Vencidas', value: d.overdue.length, tone: d.overdue.length ? 'var(--danger)' : 'var(--faint)', to: '/tareas?f=overdue' },
+    { icon: <Clock size={wide ? 15 : 18} />, label: 'Entregas (7 días)', value: deliveries.length + tasks.filter((t) => t.status !== 'done' && !t.is_meeting && t.due_date && t.due_date > T && t.due_date <= addDaysKey(T, 7)).length, tone: '#38bdf8', to: '/semana' },
+    { icon: <Megaphone size={wide ? 15 : 18} />, label: 'Publicaciones semana', value: d.pubsWeek.length, tone: '#f472b6', to: '/editorial' },
+    { icon: <Target size={wide ? 15 : 18} />, label: 'Estimado hoy', value: fmtMinutes(d.minutes), tone: '#facc15', to: '/semana' },
   ]
   const overdueOld = d.overdue.filter((t) => t.due_date !== T)
 
@@ -148,11 +136,18 @@ export default function Dashboard() {
     </section>
   )
 
-  // indicadores: grilla en la compu, una sola fila deslizable en el celular
-  const statsBlock = wide ? (
-    <motion.section variants={stagger} initial="hidden" animate="show" className="grid grid-cols-6 gap-3">
-      {stats.map((x) => <Stat key={x.label} icon={x.icon} label={x.label} value={x.value} tone={x.tone} onClick={() => nav(x.to)} />)}
-    </motion.section>
+  // indicadores: una franja finita en la compu, una fila deslizable en el celular; se pueden ocultar en Configuración
+  const showStats = (() => { try { return localStorage.getItem('panel-resumen') !== 'off' } catch { return true } })()
+  const statsBlock = !showStats ? null : wide ? (
+    <section aria-label="Resumen del día" className="card flex divide-x divide-[var(--border)] overflow-hidden">
+      {stats.map((x) => (
+        <button key={x.label} onClick={() => nav(x.to)} className="flex min-w-0 flex-auto items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-surface-2" title={x.label}>
+          <span className="shrink-0" style={{ color: x.tone ?? 'var(--accent-2)' }}>{x.icon}</span>
+          <span className="text-[15px] font-semibold tabular-nums">{x.value}</span>
+          <span className="min-w-0 truncate text-[12px] text-muted">{x.label}</span>
+        </button>
+      ))}
+    </section>
   ) : (
     <section aria-label="Resumen del día" className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
       {stats.map((x) => (
