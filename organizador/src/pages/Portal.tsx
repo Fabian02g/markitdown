@@ -5,12 +5,12 @@ import clsx from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, ExternalLink, MessageSquare, PencilLine, X } from 'lucide-react'
 import { supabase, coverUrl } from '../lib/supabase'
-import { IGGrid, StoriesRow } from '../components/Content'
+import { IGGrid, PieceCover, StoriesRow } from '../components/Content'
 import { TypeIcon } from '../components/TypeIcon'
 import { Badge, Segmented } from '../components/ui'
 import { PIECE_TYPE } from '../lib/constants'
 import { fmt, monthLabel, shiftMonth, todayKey } from '../lib/dates'
-import { driveId } from '../components/PieceModal'
+import { driveId, driveView } from '../lib/drive'
 import type { Approval, PieceStatus, PieceType } from '../lib/types'
 
 interface PPiece {
@@ -99,7 +99,7 @@ export default function Portal() {
                   <div className="space-y-2">
                     {data.pieces.filter((p) => p.publish_date === d).map((p) => (
                       <button key={p.id} onClick={() => setOpen(p.id)} className="card flex w-full items-center gap-3 p-2.5 text-left hover:border-line-strong">
-                        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-3">{p.images[0] ? <img src={coverUrl(p.images[0])} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-muted"><TypeIcon type={p.type} size={18} /></span>}</span>
+                        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-surface-3"><PieceCover piece={p} w={200} className="h-full w-full object-cover" fallback={<span className="grid h-full place-items-center text-muted"><TypeIcon type={p.type} size={18} /></span>} /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{p.title}</span>
                           <span className="text-xs text-muted">{PIECE_TYPE[p.type].label}{p.publish_time ? ' · ' + p.publish_time : ''}</span>
@@ -173,6 +173,7 @@ function PieceSheet({ token, piece, onClose, onDone }: { token: string; piece: P
             </div>
           )}
           {vid && <iframe src={`https://drive.google.com/file/d/${vid}/preview`} className="aspect-[9/16] max-h-[60dvh] w-full bg-black" allow="autoplay" title="Video" />}
+          {vid && <a href={driveView(vid)} target="_blank" rel="noopener noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 border-b border-line text-xs font-medium text-muted hover:text-ink"><ExternalLink size={13} />¿No se ve el video? Abrilo en Drive</a>}
           <div className="space-y-4 p-5">
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted">

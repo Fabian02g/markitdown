@@ -9,16 +9,14 @@ import { addComment, closeModal, deletePiece, normalizeUrl, removeCover, resolve
 import { coverUrl } from '../lib/supabase'
 import type { Approval, Piece, PieceStatus, PieceType } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
+import { FramePicker } from './FramePicker'
+import { driveId, driveView } from '../lib/drive'
 import { Badge, ConfirmButton, Dot, Field, HScroll, Modal } from './ui'
 import { useMedia } from '../lib/useMedia'
 import { TypeIcon } from './TypeIcon'
 
 type Draft = Omit<Piece, 'id' | 'user_id' | 'created_at' | 'updated_at'>
 
-export function driveId(url: string) {
-  const m = url.match(/\/d\/([A-Za-z0-9_-]+)/) || url.match(/[?&]id=([A-Za-z0-9_-]+)/)
-  return m ? m[1] : ''
-}
 
 export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece> }) {
   const existing = useStore((s) => (id ? s.pieces.find((p) => p.id === id) : undefined))
@@ -73,13 +71,13 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
     }
   }
 
-  const onFiles = async (files: FileList | null) => {
+  const onFiles = async (files: FileList | File[] | null, front = false) => {
     if (!files?.length) return
     setUploading(true)
     const paths: string[] = []
     for (const f of Array.from(files)) { const p = await uploadCover(f); if (p) { paths.push(p); uploaded.current.push(p) } }
     setUploading(false)
-    up('images', [...d.images, ...paths])
+    up('images', front ? [...paths, ...d.images] : [...d.images, ...paths])
   }
 
   const vid = driveId(d.video_url)
@@ -124,7 +122,8 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   </>)
   const imagesField = (<>
           <div>
-            <span className="label">Diseños e imágenes</span>
+            <span className="label">{d.type === 'reel' || d.type === 'video' ? 'Portada' : 'Diseños e imágenes'}</span>
+            {(d.type === 'reel' || d.type === 'video') && <p className="-mt-1 mb-2 text-xs text-muted">La imagen que se ve en el feed. Subí una o elegí un cuadro del video.</p>}
             <div className="flex flex-wrap gap-2">
               {d.images.map((p, i) => (
                 <div key={p} className="group relative h-20 w-20 overflow-hidden rounded-xl border border-line bg-surface-2">
@@ -138,6 +137,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-line-strong text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
                 {uploading ? <span className="text-xs">Subiendo…</span> : <ImagePlus size={20} />}
               </button>
+              {(d.type === 'reel' || d.type === 'video') && <FramePicker disabled={uploading} onPick={(f) => onFiles([f], true)} />}
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
             </div>
           </div>
@@ -148,7 +148,13 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
             <Field label="Video en Google Drive"><input className="input" value={d.video_url} onChange={(e) => up('video_url', e.target.value)} placeholder="Link para compartir" /></Field>
           </div>
           {d.video_url && !vid && <p className="-mt-2 text-xs text-danger">Ese link no parece de Google Drive.</p>}
-          {vid && <iframe src={`https://drive.google.com/file/d/${vid}/preview`} className="aspect-video w-full rounded-xl border border-line" allow="autoplay" title="Video" />}
+          {vid && <>
+            <iframe src={`https://drive.google.com/file/d/${vid}/preview`} className="aspect-video w-full rounded-xl border border-line" allow="autoplay" title="Video" />
+            <div className="-mt-1 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted">¿No se ve? En Drive compartilo como "Cualquier persona con el enlace".</p>
+              <a className="btn btn-sm" href={driveView(vid)} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} />Abrir en Drive</a>
+            </div>
+          </>}
   </>)
   const notesField = (<>
           <Field label="Observaciones (solo vos)"><textarea spellCheck lang="es" autoCapitalize="sentences" rows={2} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>

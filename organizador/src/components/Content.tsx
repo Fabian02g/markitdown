@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { Check, MessageSquare } from 'lucide-react'
 import { APPROVAL, PIECE_STATUS, PIECE_TYPE } from '../lib/constants'
@@ -9,6 +10,22 @@ import { coverUrl } from '../lib/supabase'
 import type { Piece, Space } from '../lib/types'
 import { Badge, Dot, ink } from './ui'
 import { TypeIcon } from './TypeIcon'
+import { driveId, driveThumb } from '../lib/drive'
+
+type CoverLike = { images: string[]; video_url?: string | null }
+/** Portada: la primera imagen; si no hay y tiene video en Drive, la miniatura de Drive */
+export function coverSrc(p: CoverLike, w = 800) {
+  if (p.images[0]) return coverUrl(p.images[0])
+  const id = driveId(p.video_url || '')
+  return id ? driveThumb(id, w) : ''
+}
+/** Imagen de portada; si no hay o Drive no la da (archivo privado), muestra `fallback` */
+export function PieceCover({ piece, alt = '', className, fallback, w }: { piece: CoverLike; alt?: string; className?: string; fallback: ReactNode; w?: number }) {
+  const src = coverSrc(piece, w)
+  const [bad, setBad] = useState('')
+  if (!src || bad === src) return <>{fallback}</>
+  return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setBad(src)} />
+}
 
 export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; space?: Space; showSpace?: boolean }) {
   const st = PIECE_STATUS[piece.status]
@@ -24,7 +41,7 @@ export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; spa
       ><span className={clsx('grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition-all duration-200 group-active/pub:scale-75', done ? 'border-transparent bg-ok text-white shadow-[0_0_12px_rgba(52,211,153,.5)]' : 'border-line-strong group-hover/pub:border-ok')}>{done && <Check size={13} strokeWidth={3} />}</span></button>
       <button type="button" className="flex min-w-0 flex-1 items-center gap-3 py-1 text-left" onClick={() => openModal({ type: 'piece', id: piece.id })}>
         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-line bg-surface-3">
-          {piece.images[0] ? <img src={coverUrl(piece.images[0])} alt="" className="h-full w-full object-cover" loading="lazy" /> : <span className="grid h-full w-full place-items-center text-muted"><TypeIcon type={piece.type} size={16} /></span>}
+          <PieceCover piece={piece} w={200} className="h-full w-full object-cover" fallback={<span className="grid h-full w-full place-items-center text-muted"><TypeIcon type={piece.type} size={16} /></span>} />
         </div>
         <div className="min-w-0 flex-1">
           <div className={clsx('truncate text-[14px] font-medium', done && 'text-faint line-through')}>{piece.is_extra && '★ '}{piece.title}</div>
@@ -44,7 +61,7 @@ export function PieceRow({ piece, space, showSpace = true }: { piece: Piece; spa
 }
 
 /** Grilla estilo perfil de Instagram: lo más nuevo arriba a la izquierda */
-export function IGGrid({ pieces, onOpen, showStatus = true }: { pieces: (Pick<Piece, 'id' | 'title' | 'type' | 'images' | 'status' | 'publish_date'> & { publish_time?: string | null; approval?: string })[]; onOpen: (id: string) => void; showStatus?: boolean }) {
+export function IGGrid({ pieces, onOpen, showStatus = true }: { pieces: (Pick<Piece, 'id' | 'title' | 'type' | 'images' | 'status' | 'publish_date'> & { publish_time?: string | null; approval?: string; video_url?: string | null })[]; onOpen: (id: string) => void; showStatus?: boolean }) {
   const feed = pieces.filter((p) => p.type !== 'historia')
     .sort((a, b) => `${b.publish_date}${b.publish_time ?? ''}`.localeCompare(`${a.publish_date}${a.publish_time ?? ''}`))
   if (!feed.length) return <p className="py-10 text-center text-sm text-muted">No hay publicaciones de feed este mes.</p>
@@ -56,11 +73,10 @@ export function IGGrid({ pieces, onOpen, showStatus = true }: { pieces: (Pick<Pi
           <motion.button key={p.id} onClick={() => onOpen(p.id)} className="group relative aspect-[4/5] overflow-hidden bg-surface-3 text-left" title={p.title}
             initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.35, delay: Math.min(i, 12) * 0.035, ease: [0.22, 1, 0.36, 1] }}>
-            {p.images[0]
-              ? <img src={coverUrl(p.images[0])} alt={p.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
-              : <div className="flex h-full w-full flex-col bg-gradient-to-br from-surface-2 to-surface-3 p-2 pb-7 pt-8">
-                  <span className="line-clamp-5 text-[11px] font-medium leading-snug text-ink sm:text-[13px]">{p.title}</span>
-                </div>}
+            <PieceCover piece={p} alt={p.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              fallback={<div className="flex h-full w-full flex-col bg-gradient-to-br from-surface-2 to-surface-3 p-2 pb-7 pt-8">
+                <span className="line-clamp-5 text-[11px] font-medium leading-snug text-ink sm:text-[13px]">{p.title}</span>
+              </div>} />
             {(p.type === 'reel' || p.type === 'video' || p.type === 'carrusel') && (
               <span className="absolute right-1.5 top-1.5 rounded bg-black/55 p-0.5 text-white"><TypeIcon type={p.type} size={13} /></span>
             )}
