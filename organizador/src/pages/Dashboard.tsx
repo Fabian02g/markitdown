@@ -49,7 +49,7 @@ function MiniCalendar({ items }: { items: AgendaItem[] }) {
             <button key={k} onClick={() => nav(`/agenda?d=${k}`)}
               className={clsx('relative grid aspect-square place-items-center rounded-lg text-[12px] tabular-nums transition-colors hover:bg-surface-2',
                 k.slice(0, 7) !== ym && 'text-faint', k === t && 'font-bold text-white')}
-              style={k === t ? { background: 'var(--accent)' } : undefined}>
+              style={k === t ? { background: 'var(--accent-strong)' } : undefined}>
               {Number(k.slice(8))}
               {n > 0 && k !== t && <span className="absolute bottom-1 h-1 w-1 rounded-full" style={{ background: n > 3 ? 'var(--warn)' : 'var(--accent-2)' }} />}
             </button>
@@ -101,7 +101,10 @@ export default function Dashboard() {
   const timed = today.filter((i) => i.time)
   const untimed = today.filter((i) => !i.time)
   // en "Hoy" las tareas también se deslizan (→ completar, ← mañana), igual que en Tareas
-  const swipeable = (i: AgendaItem) => i.kind === 'task' && i.task ? <TaskSwipe task={i.task}><WeekCard item={i} /></TaskSwipe> : <WeekCard item={i} />
+  const swipeable = (i: AgendaItem, hideSpace?: boolean) => i.kind === 'task' && i.task ? <TaskSwipe task={i.task}><WeekCard item={i} hideSpace={hideSpace} /></TaskSwipe> : <WeekCard item={i} hideSpace={hideSpace} />
+  // "Hoy" separado en un tablero por marca (o todo junto por horario); se recuerda en este dispositivo
+  const [hoyView, setHoyView] = useState<'marca' | 'hora'>(() => { try { return localStorage.getItem('hoy-vista') === 'hora' ? 'hora' : 'marca' } catch { return 'marca' } })
+  const pickView = (v: 'marca' | 'hora') => { setHoyView(v); try { localStorage.setItem('hoy-vista', v) } catch { /* sin almacenamiento */ } }
   const upcoming = agenda.filter((i) => !i.done && i.date > T && i.date <= addDaysKey(T, 14))
   const groups: [string, AgendaItem[]][] = [
     ['Mañana', upcoming.filter((i) => i.date === tm)],
@@ -161,36 +164,91 @@ export default function Dashboard() {
     </section>
   )
 
+  // tableros: uno por marca, en el orden de "Mis espacios"; lo que no tiene marca va al final
+  const late = overdueOld.slice(0, 5)
+  const boards = (() => {
+    const m = new Map<string, { id: string; name: string; color: string; late: typeof late; items: AgendaItem[] }>()
+    const get = (sid?: string) => {
+      const k = sid && spaces.some((x) => x.id === sid) ? sid : ''
+      if (!m.has(k)) { const sp = spaces.find((x) => x.id === k); m.set(k, { id: k, name: sp?.name ?? 'Sin marca', color: sp?.color ?? '#8a8a99', late: [], items: [] }) }
+      return m.get(k)!
+    }
+    late.forEach((t) => get(t.space_id ?? undefined).late.push(t))
+    today.forEach((i) => get(i.space?.id).items.push(i))
+    const order = (id: string) => { const n = spaces.findIndex((x) => x.id === id); return n < 0 ? 1e6 : n }
+    return [...m.values()].sort((a, b) => order(a.id) - order(b.id))
+  })()
+  const label = (txt: string, tone = 'text-muted') => <p className={clsx('px-1 text-[11px] font-semibold uppercase tracking-wider', tone)}>{txt}</p>
+
+  const byTime = (
+    <div className="space-y-1.5">
+      {late.length > 0 && label('Atrasadas', 'text-danger')}
+      {late.map((t) => <TaskRow key={t.id} task={t} swipe />)}
+      {late.length > 0 && timed.length > 0 && <div className="pt-2">{label('Agenda')}</div>}
+      {timed.map((i) => (
+        <div key={itemKey(i)} className="flex gap-2 sm:gap-3">
+          <div className="w-10 shrink-0 pt-3 text-right text-xs tabular-nums text-muted sm:w-11">{i.time}</div>
+          <div className="min-w-0 flex-1">{swipeable(i)}</div>
+        </div>
+      ))}
+      {/* sin hora: a todo el ancho, sin la columna de la hora vacía */}
+      {untimed.length > 0 && (late.length > 0 || timed.length > 0) && <div className="pt-2">{label('Sin horario')}</div>}
+      {untimed.map((i) => <div key={itemKey(i)}>{swipeable(i)}</div>)}
+    </div>
+  )
+
+  const byBrand = (
+    <div className={clsx('grid gap-3', wide && 'grid-cols-[repeat(auto-fill,minmax(250px,1fr))] items-start')}>
+      {boards.map((b) => {
+        const left = b.late.length + b.items.filter((i) => !i.done).length
+        const total = b.late.length + b.items.length
+        return (
+          <section key={b.id || 'sin'} aria-label={b.name} data-board={b.name} className="min-w-0 overflow-hidden rounded-xl border border-line"
+            style={{ background: `color-mix(in srgb, ${b.color} 6%, var(--surface))` }}>
+            <div className="h-1" style={{ background: b.color }} />
+            <div className="flex items-center gap-2 px-3 pb-1.5 pt-2.5">
+              <Dot color={b.color} />
+              {b.id ? <Link to={`/espacio/${b.id}`} className="min-w-0 flex-1 truncate py-0.5 text-[14px] font-semibold hover:underline">{b.name}</Link>
+                : <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{b.name}</span>}
+              <span className="shrink-0 text-xs tabular-nums text-muted">{left === 0 ? 'Listo' : `${total - left}/${total}`}</span>
+            </div>
+            <div className="space-y-1.5 px-2 pb-2">
+              {b.late.length > 0 && label('Atrasadas', 'text-danger')}
+              {b.late.map((t) => <TaskRow key={t.id} task={t} showSpace={false} swipe />)}
+              {b.late.length > 0 && b.items.length > 0 && <div className="pt-1">{label('Hoy')}</div>}
+              {b.items.map((i) => <div key={itemKey(i)}>{swipeable(i, true)}</div>)}
+            </div>
+          </section>
+        )
+      })}
+    </div>
+  )
+
   const agendaBlock = (
     <section className="card card-pad">
-      <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="h2">Hoy</h2>
-        <div className="flex items-center gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           {d.pubsToday.length > 0 && <Link to="/hoy" className="link-sm inline-flex items-center gap-1 text-muted hover:text-ink"><Megaphone size={13} />{d.pubsToday.filter((p) => p.status === 'publicado').length}/{d.pubsToday.length} publicadas</Link>}
           <Link to="/agenda" className="link-sm text-accent-2 hover:underline">Ver agenda</Link>
         </div>
       </div>
-      {today.length === 0 && overdueOld.length === 0
+      {today.length === 0 && late.length === 0
         ? <Empty title="Día libre" art={<ChotoSleeping size={210} />}>No tenés nada agendado para hoy. Choto aprovecha para dormir la siesta.</Empty>
-        : <div className="space-y-1.5">
-            {overdueOld.length > 0 && <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-danger">Atrasadas</p>}
-            {overdueOld.slice(0, 5).map((t) => <TaskRow key={t.id} task={t} swipe />)}
-            {overdueOld.length > 0 && timed.length > 0 && <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Agenda</p>}
-            {timed.map((i) => (
-              <div key={itemKey(i)} className="flex gap-2 sm:gap-3">
-                <div className="w-10 shrink-0 pt-3 text-right text-xs tabular-nums text-muted sm:w-11">{i.time}</div>
-                <div className="min-w-0 flex-1">{swipeable(i)}</div>
-              </div>
-            ))}
-            {/* sin hora: a todo el ancho, sin la columna de la hora vacía */}
-            {untimed.length > 0 && (overdueOld.length > 0 || timed.length > 0) && <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Sin horario</p>}
-            {untimed.map((i) => <div key={itemKey(i)}>{swipeable(i)}</div>)}
-          </div>}
+        : <>
+            <div role="group" aria-label="Ver lo de hoy" className="mb-3 inline-flex rounded-lg border border-line bg-surface-2 p-0.5 text-xs">
+              {([['marca', 'Por marca'], ['hora', 'Por horario']] as const).map(([v, t]) => (
+                <button key={v} type="button" aria-pressed={hoyView === v} onClick={() => pickView(v)}
+                  className={clsx('min-h-[28px] rounded-md px-3 font-medium transition-colors', hoyView === v ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}>{t}</button>
+              ))}
+            </div>
+            {hoyView === 'marca' ? byBrand : byTime}
+          </>}
     </section>
   )
 
   // en el celular no repetir prioridades que ya están en "Hoy" (ahí se marcan con estrella)
-  const shownToday = new Set([...overdueOld.slice(0, 5).map((t) => t.id), ...today.filter((i) => i.kind === 'task').map((i) => i.task!.id)])
+  const shownToday = new Set([...late.map((t) => t.id), ...today.filter((i) => i.kind === 'task').map((i) => i.task!.id)])
   const topList = wide ? d.top : d.top.filter((t) => !shownToday.has(t.id))
   const prioritiesBlock = (topList.length > 0 || wide) && (
     <section className="card card-pad">

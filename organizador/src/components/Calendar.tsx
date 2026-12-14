@@ -92,7 +92,7 @@ export function MonthGrid({ month, items, onDayClick, maxPerDay = 4, daySheet = 
               <div className="flex h-full flex-col" onClick={() => tapDay(k, list.length)}>
                 <div className="mb-1 flex items-center justify-between">
                   <span className={clsx('grid h-6 w-6 place-items-center rounded-full text-[12px] tabular-nums',
-                    k === t ? 'font-bold text-white' : out ? 'text-faint' : 'text-muted')} style={k === t ? { background: 'var(--accent)' } : undefined}>
+                    k === t ? 'font-bold text-white' : out ? 'text-faint' : 'text-muted')} style={k === t ? { background: 'var(--accent-strong)' } : undefined}>
                     {Number(k.slice(8))}
                   </span>
                   {onDayClick && <span className="hidden text-[16px] leading-none text-faint group-hover:inline">+</span>}
@@ -173,7 +173,7 @@ export function WeekGrid({ days, items, onAdd, hoursPerDay = 8, showLoad = true 
   )
 }
 
-export function WeekCard({ item }: { item: AgendaItem }) {
+export function WeekCard({ item, hideSpace }: { item: AgendaItem; hideSpace?: boolean }) {
   const color = item.space?.color ?? '#8b5cf6'
   // contenedor + (círculo | ícono) + botón que abre: sin controles anidados
   return (
@@ -185,7 +185,7 @@ export function WeekCard({ item }: { item: AgendaItem }) {
         <div className={clsx('text-[13px] font-medium leading-snug', item.done && 'line-through')}>{item.task?.is_top && !item.done && <Star size={12} className="mr-1 inline -translate-y-px fill-current text-accent-2" aria-label="Prioridad del día" />}{item.title}</div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
           {item.time && <span className="tabular-nums">{item.time}</span>}
-          {item.space && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
+          {item.space && !hideSpace && <span className="inline-flex items-center gap-1"><Dot color={color} size={5} />{item.space.name}</span>}
           <span>{item.sub}</span>
           {item.overdue && <span className="font-medium text-danger">vencida</span>}
         </div>
