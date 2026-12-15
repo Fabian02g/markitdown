@@ -130,10 +130,10 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 <div key={p} className="group relative h-20 w-20 overflow-hidden rounded-xl border border-line bg-surface-2">
                   <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
                   <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
-                  <button type="button" aria-label={`Descargar imagen ${i + 1}`} onClick={() => saveImages([coverUrl(p)], d.title || 'diseno')}
-                    className="absolute bottom-0.5 right-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><Download size={12} /></button>
-                  <button type="button" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
-                    className="absolute right-0.5 top-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white opacity-0 transition-opacity group-hover:opacity-100 max-sm:opacity-100"><X size={12} /></button>
+                  <button type="button" title="Descargar" aria-label={`Descargar imagen ${i + 1}`} onClick={() => saveImages([coverUrl(p)], d.title || 'diseno')}
+                    className="absolute bottom-0.5 right-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white ring-1 ring-white/20 transition-colors hover:bg-black/90"><Download size={12} /></button>
+                  <button type="button" title="Quitar imagen" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
+                    className="absolute right-0.5 top-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white ring-1 ring-white/20 transition-colors hover:bg-black/90"><X size={12} /></button>
                 </div>
               ))}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}

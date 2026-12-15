@@ -70,6 +70,17 @@ async function signup(b, opts, init) {
     const got = []; p.on('download', (d) => got.push(d.suggestedFilename()))
     await dlg.getByRole('button', { name: /Descargar todas \(2\)/ }).click(); await p.waitForTimeout(2500)
     ok(got.length === 2 && got.includes('promo-navidad-1.jpg') && got.includes('promo-navidad-2.jpg'), 'compu: "Descargar todas" baja las 2 (' + got.join(', ') + ')')
+    // quitar una imagen: la X se ve sin pasar el mouse (tablet / pantalla táctil)
+    await p.mouse.move(5, 5); await p.waitForTimeout(300)
+    const x = dlg.getByRole('button', { name: 'Quitar imagen' }).first()
+    const op = await x.evaluate((e) => getComputedStyle(e).opacity)
+    ok(op === '1' && await x.isVisible(), 'compu: la X para quitar una imagen se ve sin pasar el mouse')
+    const second = await dlg.locator('img[src*="/covers/"]').nth(1).getAttribute('src')
+    await x.click(); await p.waitForTimeout(400)
+    ok(await dlg.locator('img[src*="/covers/"]').count() === 1 && await dlg.locator('img[src*="/covers/"]').first().getAttribute('src') === second, 'compu: quitar la referencia deja solo el diseño final')
+    await dlg.getByRole('button', { name: 'Guardar' }).click(); await p.waitForTimeout(1200)
+    const n = await p.evaluate(async () => { const s = await import('/src/lib/store.ts'); return s.useStore.getState().pieces.find((x) => x.title === 'Promo Navidad').images.length })
+    ok(n === 1, 'compu: al guardar queda 1 imagen')
     await ctx.close()
   }
   // ---------- Descargar (iPhone: menú Compartir) ----------
