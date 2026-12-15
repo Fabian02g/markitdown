@@ -10,6 +10,7 @@ import { coverUrl } from '../lib/supabase'
 import type { Approval, Piece, PieceStatus, PieceType } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
 import { FramePicker } from './FramePicker'
+import { ImageViewer } from './ImageViewer'
 import { saveImages } from '../lib/download'
 import { driveId, driveView } from '../lib/drive'
 import { Badge, ConfirmButton, Dot, Field, HScroll, Modal } from './ui'
@@ -38,6 +39,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   const [reply, setReply] = useState('')
   const phone = useMedia('(max-width: 767px)')
   const [more, setMore] = useState(false)
+  const [view, setView] = useState<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
@@ -124,12 +126,14 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   const imagesField = (<>
           <div>
             <span className="label">{d.type === 'reel' || d.type === 'video' ? 'Portada' : 'Diseños e imágenes'}</span>
-            {(d.type === 'reel' || d.type === 'video') && <p className="-mt-1 mb-2 text-xs text-muted">La imagen que se ve en el feed. Subí una o elegí un cuadro del video.</p>}
+            {(d.type === 'reel' || d.type === 'video') && <p className="-mt-1 mb-2 text-xs text-muted">La imagen que se ve en el feed. Subí una o sacá un cuadro de tu video: el video no se sube, solo se guarda la imagen que elijas.</p>}
             <div className="flex flex-wrap gap-2">
               {d.images.map((p, i) => (
-                <div key={p} className="group relative h-20 w-20 overflow-hidden rounded-xl border border-line bg-surface-2">
-                  <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
-                  <span className="absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
+                <div key={p} className="group relative h-20 w-20 max-sm:h-24 max-sm:w-24 overflow-hidden rounded-xl border border-line bg-surface-2">
+                  <button type="button" onClick={() => setView(i)} aria-label={`Ver imagen ${i + 1} en grande`} title="Ver en grande" className="block h-full w-full cursor-zoom-in">
+                    <img src={coverUrl(p)} alt="" className="h-full w-full object-cover" />
+                  </button>
+                  <span className="pointer-events-none absolute left-1 top-1 rounded bg-black/60 px-1 text-[10px] text-white">{i + 1}</span>
                   <button type="button" title="Descargar" aria-label={`Descargar imagen ${i + 1}`} onClick={() => saveImages([coverUrl(p)], d.title || 'diseno')}
                     className="absolute bottom-0.5 right-0.5 grid h-6 w-6 max-sm:h-8 max-sm:w-8 place-items-center rounded-full bg-black/70 text-white ring-1 ring-white/20 transition-colors hover:bg-black/90"><Download size={12} /></button>
                   <button type="button" title="Quitar imagen" aria-label="Quitar imagen" onClick={() => { up('images', d.images.filter((x) => x !== p)); if (!existing?.images.includes(p)) { uploaded.current = uploaded.current.filter((x) => x !== p); removeCover(p) } }}
@@ -137,12 +141,14 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 </div>
               ))}
               <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
-                className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-line-strong text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
+                className="grid h-20 w-20 max-sm:h-24 max-sm:w-24 place-items-center rounded-xl border border-dashed border-line-strong text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
                 {uploading ? <span className="text-xs">Subiendo…</span> : <ImagePlus size={20} />}
               </button>
               {(d.type === 'reel' || d.type === 'video') && <FramePicker disabled={uploading} onPick={(f) => onFiles([f], true)} />}
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
             </div>
+            {view !== null && d.images.length > 0 && <ImageViewer srcs={d.images.map(coverUrl)} index={view} onIndex={setView} onClose={() => setView(null)}
+              onDownload={(k) => saveImages([coverUrl(d.images[k])], d.title || 'diseno')} />}
             {d.images.length > 1 && <button type="button" className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-accent-2 hover:underline" onClick={() => saveImages(d.images.map(coverUrl), d.title || 'diseno')}><Download size={13} />Descargar todas ({d.images.length})</button>}
           </div>
   </>)

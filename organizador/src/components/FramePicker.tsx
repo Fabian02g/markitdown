@@ -33,14 +33,14 @@ export function FramePicker({ onPick, disabled }: { onPick: (f: File) => void; d
   return (
     <>
       <button type="button" onClick={() => fRef.current?.click()} disabled={disabled}
-        className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong px-1 text-center text-[11px] leading-tight text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
+        className="flex h-20 w-20 max-sm:h-24 max-sm:w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong px-1 text-center text-[11px] leading-tight text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
         <Film size={18} />Cuadro del video
       </button>
       <input ref={fRef} type="file" accept="video/*" hidden aria-label="Elegir video"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setDur(0); setT(0); setSrc(URL.createObjectURL(f)) } }} />
       {src && (
         <div className="basis-full space-y-2 rounded-xl border border-line bg-surface-2 p-2 fade-in" role="group" aria-label="Elegir cuadro del video">
-          <p className="px-1 text-xs text-muted">Mové la barra hasta el momento que querés de portada.</p>
+          <p className="px-1 text-xs text-muted">Mové la barra hasta el momento que querés de portada. El video no se sube: solo se guarda esta imagen.</p>
           {/* #t: hace que Safari muestre el cuadro aunque no se reproduzca */}
           <video ref={vRef} src={src + '#t=0.001'} muted playsInline preload="auto" className="mx-auto max-h-[45dvh] w-auto rounded-lg bg-black"
             onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 0)} />

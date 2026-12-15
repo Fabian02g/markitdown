@@ -36,7 +36,8 @@ if (typeof window !== 'undefined') {
     if (top && (history.state as { __modal?: string } | null)?.__modal !== top.id) top.close()
   })
 }
-function useBackCloses(open: boolean, onClose: () => void) {
+// eslint-disable-next-line react-refresh/only-export-components -- lo usa el visor de imágenes
+export function useBackCloses(open: boolean, onClose: () => void) {
   const id = useRef(Math.random().toString(36).slice(2)).current
   const closeRef = useRef(onClose)
   closeRef.current = onClose
