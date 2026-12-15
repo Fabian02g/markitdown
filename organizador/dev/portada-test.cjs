@@ -35,12 +35,12 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (
   await p.evaluate(async () => { const s = await import('/src/lib/store.ts'); const id = s.useStore.getState().pieces.find((x) => x.title === 'Reel sin portada').id; s.openModal({ type: 'piece', id }) })
   await p.waitForTimeout(1000); const dlg = p.getByRole('dialog')
   ok(await dlg.getByText('Portada', { exact: true }).isVisible(), 'reel: el campo se llama "Portada"')
-  ok(await dlg.getByText('La imagen que se ve en el feed').isVisible(), 'reel: explica para qué es')
+  ok(await dlg.getByText(/No se pudo traer la portada de Drive/).isVisible(), 'reel: si Drive no da la miniatura, avisa cómo compartir')
   // links de Drive (en el celular están en "Más detalles")
   await dlg.getByRole('button', { name: /Más detalles/ }).click(); await p.waitForTimeout(600)
   const open = dlg.getByRole('link', { name: 'Abrir en Drive' })
   ok(await open.getAttribute('href') === 'https://drive.google.com/file/d/ABCdef123_x/view', 'botón "Abrir en Drive" con el link correcto')
-  ok(await dlg.getByText('Cualquier persona con el enlace').isVisible(), 'aviso de cómo compartir en Drive')
+  ok(await dlg.getByText(/¿No se ve\? En Drive compartilo/).isVisible(), 'aviso de cómo compartir en Drive')
   // recordatorios compactos en la pieza
   ok(await dlg.getByRole('button', { name: /Recordatorios:.*Cambiar/ }).isVisible(), 'pieza: recordatorios en una línea')
 

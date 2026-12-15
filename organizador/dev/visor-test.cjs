@@ -78,7 +78,7 @@ async function signup(b, opts, init) {
     ok(await dlg.getByRole('button', { name: 'Quitar imagen' }).first().isVisible() && await dlg.getByRole('button', { name: 'Descargar imagen 1' }).isVisible(), `${name}: X y descargar siguen en la miniatura`)
     // texto de la portada en reels
     await dlg.locator('.chip, button').filter({ hasText: /^Reel$/ }).first().click().catch(() => {}); await p.waitForTimeout(300)
-    if (await dlg.getByText('Portada', { exact: true }).isVisible().catch(() => false)) ok(await dlg.getByText(/el video no se sube/).isVisible(), `${name}: aclara que el video no se sube`)
+    if (await dlg.getByText('Portada', { exact: true }).isVisible().catch(() => false)) ok(await dlg.getByText('La primera imagen es la portada que se ve en el feed.').isVisible(), `${name}: con imágenes, la primera es la portada`)
     ok(errs.length === 0, `${name}: sin errores ` + errs.join(' | '))
     await ctx.close()
   }
