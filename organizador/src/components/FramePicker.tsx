@@ -3,7 +3,7 @@ import { Film } from 'lucide-react'
 
 /** Elegir un cuadro de un video del celular/compu y usarlo como portada.
  *  El video no se sube: solo la imagen del cuadro elegido. */
-export function FramePicker({ onPick, disabled }: { onPick: (f: File) => void; disabled?: boolean }) {
+export function FramePicker({ onPick, disabled, label = 'Cuadro del video' }: { onPick: (f: File) => void; disabled?: boolean; label?: string }) {
   const [src, setSrc] = useState<string | null>(null)
   const [dur, setDur] = useState(0)
   const [t, setT] = useState(0)
@@ -34,7 +34,7 @@ export function FramePicker({ onPick, disabled }: { onPick: (f: File) => void; d
     <>
       <button type="button" onClick={() => fRef.current?.click()} disabled={disabled}
         className="flex h-20 w-20 max-sm:h-24 max-sm:w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line-strong px-1 text-center text-[11px] leading-tight text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
-        <Film size={18} />Cuadro del video
+        <Film size={18} />{label}
       </button>
       <input ref={fRef} type="file" accept="video/*" hidden aria-label="Elegir video"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setDur(0); setT(0); setSrc(URL.createObjectURL(f)) } }} />

@@ -12,7 +12,7 @@ import { ReminderRules } from './ReminderRules'
 import { FramePicker } from './FramePicker'
 import { ImageViewer } from './ImageViewer'
 import { saveImages } from '../lib/download'
-import { driveId, driveView } from '../lib/drive'
+import { driveId, driveThumb, driveView } from '../lib/drive'
 import { Badge, ConfirmButton, Dot, Field, HScroll, Modal } from './ui'
 import { useMedia } from '../lib/useMedia'
 import { TypeIcon } from './TypeIcon'
@@ -40,6 +40,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   const phone = useMedia('(max-width: 767px)')
   const [more, setMore] = useState(false)
   const [view, setView] = useState<number | null>(null)
+  const [thumbFail, setThumbFail] = useState('') // id de Drive cuya miniatura no cargó (archivo no compartido)
   const fileRef = useRef<HTMLInputElement>(null)
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
@@ -84,6 +85,9 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   }
 
   const vid = driveId(d.video_url)
+  const isVideo = d.type === 'reel' || d.type === 'video'
+  const autoCover = isVideo && !!vid && d.images.length === 0
+  const autoOk = autoCover && thumbFail !== vid
   const filled = [d.copy.trim() && 'Copy', d.production_date && 'Producción', d.delivery_date && 'Entrega', (d.design_url || d.video_url) && 'Links',
     d.notes.trim() && 'Observaciones', d.is_extra && 'Extra', d.is_paid && 'Pauta'].filter(Boolean) as string[]
 
@@ -125,9 +129,20 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
   </>)
   const imagesField = (<>
           <div>
-            <span className="label">{d.type === 'reel' || d.type === 'video' ? 'Portada' : 'Diseños e imágenes'}</span>
-            {(d.type === 'reel' || d.type === 'video') && <p className="-mt-1 mb-2 text-xs text-muted">La imagen que se ve en el feed. Subí una o sacá un cuadro de tu video: el video no se sube, solo se guarda la imagen que elijas.</p>}
+            <span className="label">{isVideo ? 'Portada' : 'Diseños e imágenes'}</span>
+            {isVideo && <p className={clsx('-mt-1 mb-2 text-xs', autoCover && !autoOk ? 'text-warn' : 'text-muted')}>
+              {d.images.length > 0 ? 'La primera imagen es la portada que se ve en el feed.'
+                : autoOk ? 'Ya tiene portada: sale sola del video de Drive, no tenés que hacer nada. Si querés otro momento del video, tocá "Elegir otro cuadro" y buscá el video en tu compu o celu (no se sube, solo se guarda la imagen).'
+                : autoCover ? 'No se pudo traer la portada de Drive. Compartí el video como "Cualquier persona con el enlace", o subí una imagen.'
+                : 'Si ponés el link del video de Drive, la portada sale sola. También podés subir una imagen o sacar un cuadro de un video de tu compu o celu (el video no se sube, solo la imagen).'}
+            </p>}
             <div className="flex flex-wrap gap-2">
+              {autoOk && (
+                <div className="relative h-20 w-20 max-sm:h-24 max-sm:w-24 overflow-hidden rounded-xl border border-line bg-surface-2">
+                  <img src={driveThumb(vid, 400)} alt="Portada automática de Drive" className="h-full w-full object-cover" onError={() => setThumbFail(vid)} />
+                  <span className="absolute inset-x-0 bottom-0 bg-black/65 px-1 py-0.5 text-center text-[10px] font-medium text-white">De Drive</span>
+                </div>
+              )}
               {d.images.map((p, i) => (
                 <div key={p} className="group relative h-20 w-20 max-sm:h-24 max-sm:w-24 overflow-hidden rounded-xl border border-line bg-surface-2">
                   <button type="button" onClick={() => setView(i)} aria-label={`Ver imagen ${i + 1} en grande`} title="Ver en grande" className="block h-full w-full cursor-zoom-in">
@@ -144,7 +159,7 @@ export function PieceModal({ id, preset }: { id?: string; preset?: Partial<Piece
                 className="grid h-20 w-20 max-sm:h-24 max-sm:w-24 place-items-center rounded-xl border border-dashed border-line-strong text-muted transition-colors hover:border-[var(--accent)] hover:text-ink">
                 {uploading ? <span className="text-xs">Subiendo…</span> : <ImagePlus size={20} />}
               </button>
-              {(d.type === 'reel' || d.type === 'video') && <FramePicker disabled={uploading} onPick={(f) => onFiles([f], true)} />}
+              {isVideo && <FramePicker disabled={uploading} label={autoOk ? 'Elegir otro cuadro' : undefined} onPick={(f) => onFiles([f], true)} />}
               <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} />
             </div>
             {view !== null && d.images.length > 0 && <ImageViewer srcs={d.images.map(coverUrl)} index={view} onIndex={setView} onClose={() => setView(null)}
