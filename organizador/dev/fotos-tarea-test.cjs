@@ -1,0 +1,52 @@
+// Imágenes adjuntas a una tarea: miniatura, ver en grande, descargar y eliminar
+// Uso: IMG1=<imagen> IMG2=<imagen> node dev/fotos-tarea-test.cjs
+const { chromium, devices } = require('playwright'); const fs = require('fs')
+const BASE = process.env.BASE || 'http://localhost:5174'
+let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (!c) fails++ }
+;(async () => {
+  const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {})
+  const img = (p, n) => ({ name: n, mimeType: p.endsWith('png') ? 'image/png' : 'image/jpeg', buffer: fs.readFileSync(p) })
+  for (const [name, opts] of [['compu', { viewport: { width: 1280, height: 900 } }], ['movil', devices['iPhone 13']]]) {
+    const ctx = await b.newContext({ ...opts, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message))
+    await p.addInitScript(() => { try { localStorage.setItem('tip-gestos', '1') } catch {}; navigator.canShare = undefined })
+    await p.goto(BASE + '/login'); await p.getByText('Crear cuenta').last().click(); await p.getByPlaceholder('Tu nombre').fill('Aracely')
+    await p.getByPlaceholder('Correo').fill(`fotos${Date.now()}@test.dev`); await p.getByPlaceholder('Contraseña').fill('secreto123')
+    await p.getByRole('button', { name: 'Crear cuenta' }).click(); await p.getByText(/, Aracely/).waitFor(); await p.waitForTimeout(1200)
+    for (const n of ['Ocultar', 'Ahora no', 'Entendido']) { const x = p.getByRole('button', { name: n }); while (await x.first().isVisible().catch(() => false)) { await x.first().click(); await p.waitForTimeout(300) } }
+    const open = () => p.evaluate(async () => { const s = await import('/src/lib/store.ts'); s.openModal({ type: 'task', id: s.useStore.getState().tasks.find((t) => t.title === 'Casting recepcionista').id }) })
+    await p.evaluate(async () => { const s = await import('/src/lib/store.ts'); await s.saveTask({ title: 'Casting recepcionista', description: '1,60cm' }) })
+    await open(); await p.waitForTimeout(900); const dlg = p.getByRole('dialog').first()
+    await dlg.locator('input[type=file]').setInputFiles([img(process.env.IMG1, '5ee43d80-bcb8-4e4f-be80-0123456789ab-un-nombre-bien-largo.jpg'), img(process.env.IMG2, 'foto2.jpg'), { name: 'brief-con-un-nombre-muy-largo-para-probar-que-no-se-salga.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }])
+    await p.waitForTimeout(600)
+    ok(await dlg.getByText('Sin guardar').count() === 2, `${name}: antes de guardar ya se ven las 2 miniaturas`)
+    await dlg.getByRole('button', { name: /Ver foto2.jpg en grande/ }).click(); await p.waitForTimeout(400)
+    ok(await p.getByRole('dialog', { name: /Imagen 2 de 2/ }).isVisible(), `${name}: se puede ver en grande antes de guardar`)
+    await p.getByRole('button', { name: 'Cerrar imagen' }).click(); await p.waitForTimeout(500)
+    await dlg.getByRole('button', { name: 'Guardar' }).click(); await p.getByText('Tarea actualizada').waitFor({ timeout: 20000 }); await p.waitForTimeout(800) // se cierra cuando terminan de subirse
+    ok(await p.getByText(/No se pudo/).count() === 0, `${name}: guarda sin error`)
+    await p.reload(); await p.getByText(/, Aracely/).waitFor(); await p.waitForTimeout(2000)
+    await open(); await p.waitForTimeout(1500)
+    const thumbs = dlg.locator('img[src*="/object/sign/files/"]')
+    await thumbs.nth(1).waitFor({ timeout: 10000 })
+    ok(await thumbs.count() === 2 && await thumbs.first().evaluate((i) => i.complete ? i.naturalWidth > 0 : new Promise((r) => { i.onload = () => r(true); i.onerror = () => r(false) })), `${name}: al volver se ven las miniaturas`)
+    ok(await dlg.getByText(/brief-con-un-nombre/).isVisible(), `${name}: el archivo que no es imagen sigue en lista`)
+    const over = await dlg.evaluate((d) => [d, ...d.querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowX + s.overflowY) && e.scrollWidth > e.clientWidth + 1 && !e.matches('input,textarea,[data-hscroll]') }).map((e) => `${e.tagName}.${String(e.className).slice(0, 80)} ${e.scrollWidth}>${e.clientWidth}`))
+    console.log('     scroll horizontal dentro de la ventana:', JSON.stringify(over))
+    await dlg.getByRole('button', { name: /Ver .*largo.jpg en grande/ }).click(); await p.waitForTimeout(600)
+    const v = p.getByRole('dialog', { name: /Imagen 1 de 2/ }); const box = await v.locator('img').boundingBox()
+    ok(box.width > p.viewportSize().width * 0.4, `${name}: tocar abre en grande (${Math.round(box.width)}x${Math.round(box.height)})`)
+    const [dl] = await Promise.all([p.waitForEvent('download'), v.getByRole('button', { name: 'Descargar imagen' }).click()])
+    ok(dl.suggestedFilename() === 'casting-recepcionista.jpg', `${name}: descarga (${dl.suggestedFilename()})`)
+    await v.getByRole('button', { name: 'Cerrar imagen' }).click(); await p.waitForTimeout(600)
+    ok(await dlg.isVisible() && await p.getByRole('dialog', { name: /Imagen/ }).count() === 0, `${name}: al cerrar sigue la tarea`)
+    p.once('dialog', (d) => d.dismiss()); await dlg.getByRole('button', { name: 'Eliminar foto2.jpg' }).click(); await p.waitForTimeout(500)
+    ok(await thumbs.count() === 2, `${name}: si cancela, no se elimina`)
+    p.once('dialog', (d) => d.accept()); await dlg.getByRole('button', { name: 'Eliminar foto2.jpg' }).click(); await p.waitForTimeout(1500)
+    const left = await p.evaluate(async () => { const s = await import('/src/lib/supabase.ts'); const { data } = await s.supabase.from('attachments').select('name'); return data.length })
+    ok(await thumbs.count() === 1 && left === 2, `${name}: eliminar con confirmación`)
+    if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/fotos-${name}.png` })
+    ok(errs.length === 0, `${name}: sin errores ` + errs.join(' | '))
+    await ctx.close()
+  }
+  console.log(fails ? `${fails} FALLAS` : 'TODO OK'); await b.close(); process.exit(fails ? 1 : 0)
+})().catch((e) => { console.error(e.message.slice(0, 500)); process.exit(1) })

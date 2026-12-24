@@ -109,7 +109,7 @@ export function Modal({ open = true, onClose, title, children, footer, wide }: {
           )}
           {title === undefined && <div className="h-2" />}
         </div>
-        <div className={clsx("flex-1 overflow-y-auto px-5 pb-5", !footer && "pb-safe")}>{children}</div>
+        <div className={clsx("flex-1 overflow-y-auto overflow-x-hidden px-5 pb-5", !footer && "pb-safe")}>{children}</div>
         {footer && <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-3 pb-safe">{footer}</div>}
       </motion.div>
     </div>

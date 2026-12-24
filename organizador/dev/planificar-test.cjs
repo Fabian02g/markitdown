@@ -4,7 +4,9 @@ const BASE = process.env.BASE || 'http://localhost:5174'; const OUT = process.en
 let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (!c) fails++ }
 ;(async () => {
   const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {})
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); const p = await ctx.newPage()
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })
+  await ctx.clock.setFixedTime(new Date('2026-12-02T12:00:00-03:00')) // copiar el mes necesita días por delante
+  const p = await ctx.newPage()
   const errs = []; p.on('pageerror', (e) => errs.push(e.message))
   await p.goto(BASE + '/login'); await p.getByText('Crear cuenta').last().click(); await p.getByPlaceholder('Tu nombre').fill('Aracely')
   await p.getByPlaceholder('Correo').fill(`plan${Date.now()}@test.dev`); await p.getByPlaceholder('Contraseña').fill('secreto123')

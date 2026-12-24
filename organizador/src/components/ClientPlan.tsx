@@ -217,11 +217,11 @@ function CopyMonth({ space, month, prev, existing, onClose }: { space: Space; mo
     let n = 0
     for (const p of plan) if (await savePiece(p)) n++
     setBusy(false); onClose()
-    toast(`${n} piezas creadas en ${monthLabel(month).toLowerCase()}. Completá los temas.`, { tone: 'ok' })
+    toast(`${n} ${n === 1 ? 'pieza creada' : 'piezas creadas'} en ${monthLabel(month).toLowerCase()}. Completá los temas.`, { tone: 'ok' })
   }
   return (
     <Modal onClose={onClose} title={`Copiar ${monthLabel(shiftMonth(month, -1)).toLowerCase()} a ${monthLabel(month).toLowerCase()}`}
-      footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={busy || !plan.length} onClick={go}>{busy ? 'Creando…' : `Crear ${plan.length} piezas`}</button></>}>
+      footer={<><button className="btn btn-ghost" onClick={onClose}>Cancelar</button><button className="btn btn-primary" disabled={busy || !plan.length} onClick={go}>{busy ? 'Creando…' : `Crear ${plan.length} ${plan.length === 1 ? 'pieza' : 'piezas'}`}</button></>}>
       <div className="space-y-3 text-[14px]">
         <p>Se crean las mismas piezas de {space.name} que en {monthLabel(shiftMonth(month, -1)).toLowerCase()}, en los mismos días de la semana y a la misma hora, como ideas con el tema por definir.</p>
         <div className="flex flex-wrap gap-1.5">{byType.map(([t, n]) => <span key={t} className="chip"><TypeIcon type={t} size={13} />{n} {PIECE_TYPE[t].label.toLowerCase()}</span>)}</div>

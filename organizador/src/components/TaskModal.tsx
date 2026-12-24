@@ -1,13 +1,14 @@
 import { useMemo, useRef, useState } from 'react'
-import { Clapperboard, ChevronDown, Paperclip, Plus, Star, Trash2, Users, X } from 'lucide-react'
+import { Clapperboard, ChevronDown, Plus, Star, Trash2, Users, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useShallow } from 'zustand/react/shallow'
 import { PRIORITY, TASK_STATUS, TASK_STATUS_ORDER } from '../lib/constants'
 import { hm, todayKey, addDaysKey } from '../lib/dates'
 import { useSpaces } from '../lib/selectors'
-import { openModal, closeModal, deleteAttachment, deleteTask, openAttachment, saveTask, toast, uploadAttachment, useStore } from '../lib/store'
+import { openModal, closeModal, deleteTask, saveTask, toast, uploadAttachment, useStore } from '../lib/store'
 import type { Priority, Subtask, Task, TaskStatus } from '../lib/types'
 import { ReminderRules } from './ReminderRules'
+import { TaskFiles } from './TaskFiles'
 import { guessPieceType, looksLikeContent } from '../lib/contentHint'
 import { ConfirmButton, Dot, Field, HScroll, Modal, TagInput } from './ui'
 
@@ -29,7 +30,6 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
   const [newSub, setNewSub] = useState('')
   const [pending, setPending] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
   const initial = useRef<string | null>(null)
   const saved = useRef(false)
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
@@ -179,27 +179,8 @@ export function TaskModal({ id, preset }: { id?: string; preset?: Partial<Task> 
             <Field label="Etiquetas"><TagInput value={d.tags} onChange={(v) => up('tags', v)} placeholder="Escribí y Enter" /></Field>
             <Field label="Notas"><textarea spellCheck lang="es" autoCapitalize="sentences" rows={3} className="input" value={d.notes} onChange={(e) => up('notes', e.target.value)} /></Field>
 
-            <div>
-              <span className="label">Archivos</span>
-              <div className="space-y-1">
-                {attachments.map((a) => (
-                  <div key={a.id} className="flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-sm">
-                    <Paperclip size={14} className="text-muted" />
-                    <button type="button" className="flex-1 truncate text-left hover:underline" onClick={() => openAttachment(a)}>{a.name}</button>
-                    <span className="text-xs text-faint">{Math.ceil(a.size / 1024)} KB</span>
-                    <button type="button" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-faint hover:bg-surface-3 hover:text-danger" onClick={() => deleteAttachment(a)} aria-label="Eliminar archivo"><X size={14} /></button>
-                  </div>
-                ))}
-                {pending.map((f, i) => (
-                  <div key={i} className="flex items-center gap-2 rounded-lg border border-dashed border-line px-3 py-2 text-sm text-muted">
-                    <Paperclip size={14} /> <span className="flex-1 truncate">{f.name}</span><span className="text-xs">se sube al guardar</span>
-                    <button type="button" className="grid h-7 w-7 shrink-0 place-items-center rounded-full hover:bg-surface-3" onClick={() => setPending(pending.filter((_, j) => j !== i))} aria-label="Quitar"><X size={14} /></button>
-                  </div>
-                ))}
-              </div>
-              <input ref={fileRef} type="file" multiple hidden onChange={(e) => { setPending([...pending, ...Array.from(e.target.files ?? [])]); e.target.value = '' }} />
-              <button type="button" className="btn btn-sm mt-2" onClick={() => fileRef.current?.click()}><Paperclip size={14} />Adjuntar archivo</button>
-            </div>
+            <TaskFiles saved={attachments} pending={pending} title={d.title}
+              onAdd={(f) => setPending((x) => [...x, ...f])} onRemovePending={(i) => setPending((x) => x.filter((_, j) => j !== i))} />
           </div>
         )}
         <button type="submit" hidden />
