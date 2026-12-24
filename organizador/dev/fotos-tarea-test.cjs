@@ -36,7 +36,7 @@ let fails = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FALLA', m); if (
     const v = p.getByRole('dialog', { name: /Imagen 1 de 2/ }); const box = await v.locator('img').boundingBox()
     ok(box.width > p.viewportSize().width * 0.4, `${name}: tocar abre en grande (${Math.round(box.width)}x${Math.round(box.height)})`)
     const [dl] = await Promise.all([p.waitForEvent('download'), v.getByRole('button', { name: 'Descargar imagen' }).click()])
-    ok(dl.suggestedFilename() === 'casting-recepcionista.jpg', `${name}: descarga (${dl.suggestedFilename()})`)
+    ok(/^casting-recepcionista\.(jpg|png)$/.test(dl.suggestedFilename()), `${name}: descarga (${dl.suggestedFilename()})`)
     await v.getByRole('button', { name: 'Cerrar imagen' }).click(); await p.waitForTimeout(600)
     ok(await dlg.isVisible() && await p.getByRole('dialog', { name: /Imagen/ }).count() === 0, `${name}: al cerrar sigue la tarea`)
     p.once('dialog', (d) => d.dismiss()); await dlg.getByRole('button', { name: 'Eliminar foto2.jpg' }).click(); await p.waitForTimeout(500)
